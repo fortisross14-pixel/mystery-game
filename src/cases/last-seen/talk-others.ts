@@ -108,7 +108,7 @@ export const denis: Talk = {
 
 export const bea: Talk = {
   patience: 10, presence: [{ loc: 'stop', hours: [8, 21] }],
-  greet: ['*She comes down from the flat above the chemist’s in her uniform coat.', 'Bea Lindgren. I’m on nights. I was here for the last bus, same as always.'],
+  greet: ['*She comes down from the flat above the chemist’s in her uniform coat.', 'Bea Sorley. I’m on nights. I was here for the last bus, same as always.'],
   greetAgain: ['You’ve caught me before my shift. Go on.'],
   bye: ['I must get some sleep. I’ve got a ward tonight.'],
   fallback: { press: ['I’m a nurse, dear. I’ve been shouted at by experts.'], reassure: ['I’m all right. It’s her I’m thinking of.'], clarify: ['No, that’s the whole of it.'], silence: ['*She waits. She’s better at it than you are.'], corroborate: ['There’s a camera in the shelter. Ask the bus people.'], present: ['I couldn’t tell you.'] },
