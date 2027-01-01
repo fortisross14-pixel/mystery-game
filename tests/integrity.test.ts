@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { CASES } from '../src/cases';
+import { WRITTEN as CASES } from '../src/cases';
 import { TRUTH as T1 } from '../src/cases/second-glass/truth';
 import { TRUTH as T2 } from '../src/cases/last-seen/truth';
 import { TRUTH as T3 } from '../src/cases/room-314/truth';

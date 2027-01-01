@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { CASES } from '../src/cases';
+import { WRITTEN as CASES } from '../src/cases';
 import { Bot } from './bot';
 import * as g from '../src/engine/engine';
 test.each(CASES.map((c) => [c.title, c] as const))('%s: everything in it can be reached by somebody', (_, c) => {
