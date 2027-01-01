@@ -1,5 +1,5 @@
 """The portraits: cuts each 4x4 sheet made with Gemini from our descriptions (invented people) into public/art/p/ and, for the detective, public/art/d/.
-faces.jpg: case 01. faces2.jpg: cases 02 and 03 (until it exists, standins.mjs draws them). detectives.jpg: the sixteen faces to choose from."""
+faces.jpg: case 01. faces2.jpg: cases 02 and 03. detectives.jpg: the sixteen faces to choose from."""
 import os
 from PIL import Image
 here = os.path.dirname(os.path.abspath(__file__))
