@@ -65,7 +65,7 @@ export const locations: Location[] = [
     ],
   },
   {
-    id: 'lantern', name: 'The Lantern', addr: 'Quay Street', pos: [14, 62], kind: 'shop', blurb: 'A bar with low lights and a long memory.',
+    id: 'lantern', name: 'The Lantern', addr: 'Quay Street', pos: [14, 62], kind: 'shop', sound: 'bar', blurb: 'A bar with low lights and a long memory.',
     views: [{ id: 'bar', name: 'The bar', img: 'lantern_bar', spots: [
       { id: 'corner', label: 'Corner table', look: 'Out of sight of the street. You’d have to want to sit there.' },
       { id: 'photo', label: 'Photograph behind the bar', look: 'Daniel, at somebody’s birthday, carrying his own empty glass back.' },

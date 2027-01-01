@@ -1,21 +1,10 @@
 import { describe, expect, test } from 'vitest';
 import { secondGlass as c } from '../src/cases/second-glass';
-import { claimsFor, evaluate, optionsFor, submit } from '../src/engine/evaluate';
-import { has, groundsOf, warrant } from '../src/engine/engine';
-import { Bot } from './bot';
+import { evaluate, submit } from '../src/engine/evaluate';
+import { has, warrant } from '../src/engine/engine';
+import { Bot, argue as arg, dayNo as day } from './bot';
 
-/** Answer truthfully and attach the strongest exhibits actually held. */
-function argue(b: Bot, accused = c.culprit) {
-  const keys = [...Object.keys(b.s.ev).map((e) => 'ev:' + e), ...Object.keys(b.s.st).map((e) => 'st:' + e), ...Object.keys(b.s.caps).map((e) => 'cap:' + e)];
-  b.s.draft.who = { pick: [accused], ex: [] };
-  for (const q of claimsFor(c, b.s, accused)) {
-    const w = (q.kind === 'person' ? q.against?.[accused] : q.support) ?? {}, v = (k: string) => Math.max(0, ...groundsOf(b.s, k).map((g) => w[g] ?? 0)), open = optionsFor(c, b.s, q).map((o) => o.id), seen = new Set<string>();
-    const ex = keys.filter((k) => v(k) > 0).sort((x, y) => v(y) - v(x)).filter((k) => { const g = groundsOf(b.s, k).join(); if (seen.has(g)) return false; seen.add(g); return true; }).slice(0, q.exhibits ?? 0);
-    b.s.draft[q.id] = { pick: q.kind === 'person' ? [accused] : q.right.filter((r) => open.includes(r)), ex };
-  }
-  return evaluate(c, b.s);
-}
-const day = (b: Bot) => Math.floor(b.s.now / 1440) + 1;
+const argue = (b: Bot, who = c.culprit) => arg(c, b, who);
 
 function cameras() {
   const b = new Bot(c);

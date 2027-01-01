@@ -32,7 +32,7 @@ export function Office() {
 const SOUND: Record<Location['kind'], string> = { home: 'room', work: 'room', police: 'office', shop: 'shop', road: 'road', site: 'out' };
 export function Scene() {
   const g = useGame(), { c, s, I, go, run, set, say, nav } = g, loc = I.loc.get(s.loc)!, views = loc.views.filter((v) => has(c, s, v.cond)), [vi, setVi] = useState(nav.a ?? views[0]?.id), v = views.find((x) => x.id === vi) ?? views[0], [spot, setSpot] = useState<string | null>(null), [result, setRes] = useState<{ text: string; news: string[] } | null>(null);
-  useEffect(() => { ambience(loc.id === 'lantern' ? 'bar' : v?.img.match(/_ext|drive|garden|site|span|fore$/) ? (loc.kind === 'road' || loc.kind === 'shop' ? 'road' : 'out') : SOUND[loc.kind]); }, [loc, v]);
+  useEffect(() => { ambience(loc.sound && !/yard|front|creek/.test(v?.img ?? '') ? loc.sound : v?.img.match(/_ext|drive|garden|site|span|fore$|_yard|_front|_stop/) ? (loc.kind === 'road' || loc.kind === 'shop' ? 'road' : 'out') : SOUND[loc.kind]); }, [loc, v]);
   useEffect(() => { setSpot(null); setRes(null); }, [vi]);
   useEffect(() => { if (!views.some((x) => x.id === vi)) setVi(views[0]?.id); }, [s.loc]);
   if (!v) return <Office />; const here = peopleAt(c, s, loc.id), sp = v.spots.find((x) => x.id === spot), R = spots[v.img] ?? {};

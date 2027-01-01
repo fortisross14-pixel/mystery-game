@@ -61,7 +61,7 @@ export function Calendar() {
 export function Notes() { const { s, edit } = useGame(); useEffect(() => ambience('office'), []); return <Desk title="Notebook" sub="Nobody else reads this"><textarea className="nbook" value={s.notes} placeholder={'What doesn’t make sense?'} onChange={(e) => edit((x) => { x.notes = e.target.value; })} spellCheck={false} /></Desk>; }
 export function CaseFilePage() {
   const { c, s, I, open, go } = useGame(), v = c.people.find((p) => p.role === 'Victim')!, ls = leadsOf(c, s), first = (c.begin.ev ?? []); useEffect(() => ambience('office'), []);
-  return <Desk title={`Case ${c.no}: ${c.title}`} sub="23-11-0418" cls="casedesk"><div className="folder"><div className="fl"><Face id={v.portrait} /><h2>{v.name}</h2><p>{v.job}. {v.age}. Found at home on Tuesday morning.</p><div className="grid mini">{first.map((e) => <Thumb key={e} k={'ev:' + e} on={() => open('ev:' + e)} />)}</div></div>
+  return <Desk title={`Case ${c.no}: ${c.title}`} sub={c.ref} cls="casedesk"><div className="folder"><div className="fl"><Face id={v.portrait} /><h2>{v.name}</h2><p>{v.job}. {v.age}. Found at home on Tuesday morning.</p><div className="grid mini">{first.map((e) => <Thumb key={e} k={'ev:' + e} on={() => open('ev:' + e)} />)}</div></div>
     <div className="fr"><h2>Open questions</h2><ul className="leads">{ls.map((l) => <li key={l.id}>{l.text}</li>)}{!ls.length && <li>None that you’ve written down.</li>}</ul><div className="row"><Btn icon="theory" on={() => go('theory')}>Suspects and theories</Btn><Btn kind="red" on={() => go('submit')}>Submit the case</Btn></div></div></div>{void I}</Desk>;
 }
 export function Iris() {

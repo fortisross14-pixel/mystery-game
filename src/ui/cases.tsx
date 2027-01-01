@@ -20,7 +20,7 @@ const WORD: Record<Shelf['state'], (x: Shelf) => string> = {
 /** Every case there is, and where you stand with each. */
 export function Cases({ prof, recs, open }: { prof: Profile; recs: S.Rec[]; open: (c: CaseFile) => void }) {
   const lib = library(prof, CASES.map((c) => c.id));
-  return <><ul className="drawer">{CASES.map((c, i) => { const x = lib[i], on = recs.find((r) => r.meta!.kind === 'auto' && !r.meta!.closed && r.meta!.caseId === c.id); return <li key={c.id}><button className={cx(x.state === 'cold' && !on && 'cold')} onClick={() => open(c)}><img src={art(c.cover)} alt="" /><span><small>Case {c.no}</small><b>{c.title}</b><i>{c.pitch}</i><em className={x.state}>{on ? `In progress, ${dayName(on.meta!.now)}.` : WORD[x.state](x)}</em></span></button></li>; })}</ul><p className="soft">New cases join this drawer as they’re written.</p></>;
+  return <><ul className="drawer">{CASES.map((c, i) => { const x = lib[i], on = recs.find((r) => r.meta!.kind === 'auto' && !r.meta!.closed && r.meta!.caseId === c.id); return <li key={c.id}><button className={cx(x.state === 'cold' && !on && 'cold')} onClick={() => open(c)}><img src={art(c.cover)} alt="" /><span><small>Case {c.no}</small><b>{c.title}</b><i>{c.pitch}</i><em className={x.state}>{on ? `In progress, ${dayName(on.meta!.now, c.firstDay ?? 0)}.` : WORD[x.state](x)}</em></span></button></li>; })}</ul><p className="soft">New cases join this drawer as they’re written.</p></>;
 }
 
 /** One case, before you take it. */
@@ -32,7 +32,7 @@ export function CasePage({ c, prof, setProfile, recs, play, resume }: { c: CaseF
     if (diff === 'story') setProfile((p) => ({ ...p, rev: p.rev + 1, settings: { ...p.settings, highlight: true } })); play(s, true);
   };
   return <><div className="cover"><img src={art(c.cover)} alt="" /><div><small>Case {c.no}</small><h2>{c.title}</h2><p>{c.pitch}</p><p className="soft">{c.length}, {c.days} days on the clock.</p></div></div>
-    {on && <div className="row"><Btn kind="main" on={() => void resume(on)}>Continue: {dayName(on.meta!.now)}, day {dayOf(on.meta!.now)}</Btn></div>}
+    {on && <div className="row"><Btn kind="main" on={() => void resume(on)}>Continue: {dayName(on.meta!.now, c.firstDay ?? 0)}, day {dayOf(on.meta!.now)}</Btn></div>}
     {(x.state !== 'new' || shut) && <p className="lede">{WORD[x.state](x)}</p>}{x.state === 'solved' && <p className="soft">Playing it again is off the record.</p>}{x.state === 'ready' && <p className="soft">You start from the first morning again. Your old notebook comes with you.</p>}
     {!shut && <><div className="opts">{DIFF.map(([id, n, t]) => <button key={id} className={cx(diff === id && 'on')} aria-pressed={diff === id} onClick={() => setD(id)}><i /><span><b>{n}</b><small>{t}</small></span></button>)}</div><button type="button" role="switch" aria-checked={rel} className={cx('switch', rel && 'on')} onClick={() => setR(!rel)}><span><b>No deadline</b><small>Take as many days as you like</small></span><i /></button><div className="row nextrow"><Btn kind={on ? undefined : 'main'} on={() => void begin()}>{on ? 'Start again' : x.state === 'ready' ? 'Reopen the case' : x.state === 'new' ? 'Take the case' : 'Play it again'}</Btn></div></>}</>;
 }

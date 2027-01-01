@@ -1,8 +1,8 @@
 import { expect, test } from 'vitest';
-import { secondGlass as c } from '../src/cases/second-glass';
+import { CASES } from '../src/cases';
 import { Bot } from './bot';
 import * as g from '../src/engine/engine';
-test('everything in the case can be reached by somebody', () => {
+test.each(CASES.map((c) => [c.title, c] as const))('%s: everything in it can be reached by somebody', (_, c) => {
   const ev = new Set<string>(), st = new Set<string>(), loc = new Set<string>(), pe = new Set<string>(), fired = new Set<string>(), tv = new Set<string>(), rq = new Set<string>();
   const run = (order: string[], ap: Parameters<Bot['grill']>[1], skip: (k: string) => boolean) => {
     const b = new Bot(c, { relaxed: true, diff: 'story' });
@@ -13,9 +13,9 @@ test('everything in the case can be reached by somebody', () => {
     }
     Object.keys(b.s.ev).forEach((x) => ev.add(x)); Object.keys(b.s.st).forEach((x) => st.add(x)); Object.keys(b.s.places).forEach((x) => loc.add(x)); Object.keys(b.s.pe).forEach((x) => pe.add(x)); b.s.reqs.forEach((r) => rq.add(r.id)); Object.keys(b.s.cctv).forEach((x) => tv.add(x)); Object.keys(b.s.fired).forEach((x) => fired.add(x));
   };
-  const L = ['hq', 'mercer', ...c.locations.map((l) => l.id).filter((l) => l !== 'hq' && l !== 'mercer')];
+  const L = [c.hq, c.startLoc, ...c.locations.map((l) => l.id).filter((l) => l !== c.hq && l !== c.startLoc)], odd = [...L.filter((_, i) => i % 2 === 0), ...L.filter((_, i) => i % 2)];
   run(L, undefined, () => false); run([...L].reverse(), ['press', 'silence', 'clarify', 'corroborate', 'reassure'], () => false);
-  run(['hq', 'pryce', 'office', 'lantern', 'mercer', 'fenner'], ['silence', 'reassure', 'clarify', 'press', 'corroborate'], () => false);
-  run(['hq', 'mercer', 'fenner', 'pryce'], undefined, (k) => k === 'talk:claire' || k === 'call:museum');
+  run(odd, ['silence', 'reassure', 'clarify', 'press', 'corroborate'], () => false);
+  if (c.id === 'second-glass') run(['hq', 'mercer', 'fenner', 'pryce'], undefined, (k) => k === 'talk:claire' || k === 'call:museum');
   expect({ ev: c.evidence.map((x) => x.id).filter((x) => !ev.has(x)), st: c.statements.map((x) => x.id).filter((x) => !st.has(x)), loc: L.filter((x) => !loc.has(x)), pe: c.people.map((x) => x.id).filter((x) => !pe.has(x)), tv: c.footage.map((x) => x.id).filter((x) => !tv.has(x)), rq: c.requests.map((x) => x.id).filter((x) => !rq.has(x)) }).toEqual({ ev: [], st: [], loc: [], pe: [], tv: [], rq: [] });
 });

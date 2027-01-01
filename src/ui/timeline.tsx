@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { TLEntry, TLKind } from '../engine/types';
 import { KIND, checkTrack, sources } from '../engine/timeline';
-import { DAY, clock, weekday } from '../engine/time';
+import { DAY, clock, dayName, weekday } from '../engine/time';
 import { Btn, Cert, Desk, Face, cx } from './bits';
 import { useGame } from './store';
 import { ambience, play } from './sound';
@@ -18,7 +18,7 @@ export function Timeline() {
   const lanes = (xs: TLEntry[]) => { const ends: number[] = [], at = new Map<string, number>(); for (const q of [...xs].sort((a, b) => a.from - b.from)) { const w = Math.max((q.to ?? q.from) - q.from, 128 / k); let i = ends.findIndex((v) => v <= q.from); if (i < 0) i = ends.length; ends[i] = q.from + w; at.set(q.id, i); } return { at, n: Math.max(1, ends.length) }; };
   const step = k > 1.5 ? 30 : k > .7 ? 60 : 180, ticks: number[] = []; for (let t = Math.ceil(t0 / step) * step; t <= t1; t += step) ticks.push(t);
   const fresh = all.filter((a) => !tl.some((y) => y.ref === a.key && y.from === a.from && y.who === a.who));
-  return <Desk title="Timeline" cls="tldesk" right={<><div className="tabs"><button className={cx(day === 'mon' && 'on')} onClick={() => setDay('mon')}>Monday night</button><button className={cx(day === 'tue' && 'on')} onClick={() => setDay('tue')}>Tuesday</button><button className={cx(day === 'all' && 'on')} onClick={() => setDay('all')}>Everything</button></div><Btn icon="minus" title="Wider" on={() => setZ(Math.max(.8, zoom / 1.4))} /><Btn icon="plus" title="Closer" on={() => setZ(Math.min(8, zoom * 1.4))} /><Btn kind="main" icon="evidence" on={() => setSrcs(!srcs)}>From evidence{fresh.length > 0 && ` (${fresh.length})`}</Btn></>}>
+  return <Desk title="Timeline" cls="tldesk" right={<><div className="tabs"><button className={cx(day === 'mon' && 'on')} onClick={() => setDay('mon')}>{dayName(-60)} night</button><button className={cx(day === 'tue' && 'on')} onClick={() => setDay('tue')}>{dayName(0)}</button><button className={cx(day === 'all' && 'on')} onClick={() => setDay('all')}>Everything</button></div><Btn icon="minus" title="Wider" on={() => setZ(Math.max(.8, zoom / 1.4))} /><Btn icon="plus" title="Closer" on={() => setZ(Math.min(8, zoom * 1.4))} /><Btn kind="main" icon="evidence" on={() => setSrcs(!srcs)}>From evidence{fresh.length > 0 && ` (${fresh.length})`}</Btn></>}>
     <div className="tlwrap"><div className="tlscr" ref={scr}><div className="tlin" style={{ width: X(t1) + 130 }}>
       <div className="ticks"><span className="tn" />{ticks.map((t) => <i key={t} style={{ left: 130 + X(t) }} className={cx(t % DAY === 0 && 'mid')}>{t % DAY === 0 ? weekday(t).slice(0, 3) : clock(t)}</i>)}</div>
       {rows.map((p) => { const xs = es.filter((q) => q.who === p.id), L = lanes(xs); return <div key={p.id} className="track" style={{ height: Math.max(58, L.n * 46 + 12) }} onDoubleClick={(ev) => { const b = ev.currentTarget.getBoundingClientRect(); add(p.id, Math.round((t0 + (ev.clientX - b.left - 130) / k) / 5) * 5); }}><div className="tn"><Face id={p.portrait} /><span>{p.name}</span></div>

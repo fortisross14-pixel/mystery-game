@@ -1,11 +1,17 @@
-import { expect, test } from 'vitest';
-import { secondGlass as c } from '../src/cases/second-glass';
-import { TRUTH } from '../src/cases/second-glass/truth';
+import { describe, expect, test } from 'vitest';
+import { CASES } from '../src/cases';
+import { TRUTH as T1 } from '../src/cases/second-glass/truth';
+import { TRUTH as T2 } from '../src/cases/last-seen/truth';
+import { TRUTH as T3 } from '../src/cases/room-314/truth';
 import { newGame, route, suspects } from '../src/engine/engine';
 import { T } from '../src/engine/time';
 
+const TRUTHS: Record<string, typeof T2> = { 'second-glass': T1 as unknown as typeof T2, 'last-seen': T2, 'room-314': T3 };
+
+describe.each(CASES.map((c) => [c.title, c] as const))('%s', (_, c) => {
+const TRUTH = TRUTHS[c.id];
 const tokens = new Map<string, string>();
-const flagsSet = new Set<string>(['warrant_jo', 'warrant_marcus', 'returned']);
+const flagsSet = new Set<string>(['returned', ...c.warrants.map((w) => 'warrant_' + w.who)]);
 const walk = (x: unknown, path: string) => {
   if (typeof x === 'string') { const m = /^(ev|st|fl|pe|loc|mk|done|iv|did|rap|ins|cctv|cap):([\w>=\-:]+)$/.exec(x); if (m) tokens.set(x, path); return; }
   if (Array.isArray(x)) return x.forEach((y, i) => walk(y, `${path}[${(y as { id?: string })?.id ?? i}]`));
@@ -34,7 +40,7 @@ test('ids are unique', () => {
 });
 test('marks stay inside their segments', () => { for (const f of c.footage) for (const s of f.segs) for (const m of s.marks ?? []) expect(m.to < s.frames && m.from <= m.to, `${f.id}/${s.id}/${m.id}`).toBe(true); });
 test('the truth is physically possible', () => {
-  for (const who of ['daniel', 'claire', 'marcus', 'jo']) {
+  for (const who of new Set(TRUTH.moves.map((m) => m[0]))) {
     const ms = TRUTH.moves.filter((m) => m[0] === who);
     for (let i = 1; i < ms.length; i++) { const gap = T(ms[i][2]) - T(ms[i - 1][3]), need = route(c, ms[i - 1][1], ms[i][1]).min; expect(gap >= need - 2, `${who} ${ms[i - 1][1]}→${ms[i][1]}: ${gap} min for a ${need} min drive`).toBe(true); expect(gap < 0).toBe(false); }
   }
@@ -47,3 +53,5 @@ test('the case has the agreed shape', () => {
   const sus = c.people.filter((p) => p.suspect); expect(sus.length).toBeGreaterThanOrEqual(3); expect(sus.length).toBeLessThanOrEqual(5);
   const s = newGame(c, { detective: 'X', diff: 'detective', relaxed: false }); expect(suspects(c, s)).toEqual([]);
 });
+});
+test('picture, recording and case names are not shared by accident', () => { const f = CASES.flatMap((c) => c.footage.map((x) => x.id)), g = CASES.flatMap((c) => c.footage.flatMap((x) => x.segs.map((y) => x.id + y.id))); expect(new Set(f).size).toBe(f.length); expect(new Set(g).size).toBe(g.length); expect(new Set(CASES.map((c) => c.id)).size).toBe(CASES.length); });

@@ -41,7 +41,7 @@ export interface Spot { id: string; label: string; look: string; looks?: { cond:
 export interface View { id: string; name: string; img: string; spots: Spot[]; cond?: Cond; note?: string }
 export interface Location {
   id: string; name: string; short?: string; addr: string; pos: [number, number]; kind: 'home' | 'work' | 'police' | 'shop' | 'road' | 'site';
-  blurb: string; views: View[]; acts?: Act[]; entry?: { cond: Cond; text: string }; cams?: string[];
+  blurb: string; views: View[]; acts?: Act[]; entry?: { cond: Cond; text: string }; cams?: string[]; /** the sound of the place, if it isn't the usual one for its kind */ sound?: 'bar' | 'road' | 'out';
 }
 
 export type Approach = 'press' | 'reassure' | 'clarify' | 'silence' | 'corroborate';
@@ -96,7 +96,7 @@ export interface Outcome { id: string; title: string; text: string; head: string
 export interface Slide { img: string; text: string; cap?: string; clip?: [string, string]; quote?: [string, string] }
 
 export interface CaseFile {
-  id: string; no: string; title: string; concept: string; /** a line for the case list, and its picture */ pitch: string; cover: string; length: string; day1: string; days: number;
+  id: string; no: string; title: string; concept: string; /** a line for the case list, and its picture */ pitch: string; cover: string; length: string; /** the file number on the folder */ ref: string; day1: string; /** weekday of day 1, 0 = Tuesday */ firstDay?: number; days: number;
   /** where things are in each picture, made by the art scripts. Picture, portrait and recording names must be unique across cases. */
   spots: Record<string, Record<string, number[]>>;
   start: string; startLoc: string; hq: string;

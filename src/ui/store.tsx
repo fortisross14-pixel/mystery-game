@@ -1,3 +1,4 @@
+import { setWeek } from '../engine/time';
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import type { CaseFile, State } from '../engine/types';
 import { blocked, idx, needsOvertime, bump, clone } from '../engine/engine';
@@ -28,6 +29,7 @@ const OCtx = createContext<Overlays>(null as unknown as Overlays);
 export const useOverlays = () => useContext(OCtx);
 
 export function GameProvider({ c, start, profile, setProfile, quit, children }: { c: CaseFile; start: State; profile: Profile; setProfile: Game['setProfile']; quit: () => void; children: ReactNode }) {
+  setWeek(c.firstDay);
   const [s, setS] = useState(start), ref = useRef(start), dirty = useRef(false), timer = useRef(0), busy = useRef(false);
   const [nav, setNav] = useState<Nav>({ to: start.result ? 'end' : start.talking ? 'talk' : start.loc !== c.hq ? 'scene' : 'office' }), hist = useRef<Nav[]>([]), navR = useRef(nav); navR.current = nav;
   const [toasts, setT] = useState<Toast[]>([]), [asking, setAsk] = useState<Ask | null>(null), [picking, setPick] = useState<Overlays['picking']>(null), [item, setItem] = useState<string | null>(null), [save, setSave] = useState<SaveState>({ st: 'saved', at: start.saved }), [newer, setNewer] = useState<S.Rec | null>(null);
