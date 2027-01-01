@@ -23,11 +23,11 @@ Every push to `main` is tested and published to GitHub Pages.
 | `src/cases/` | One folder for each case. All content, no screens. **Spoilers.** |
 | `src/ui/` | The screens. |
 | `public/art/` | Finished pictures and camera footage. |
-| `art/` | The scripts that draw them: Blender (`bpy`) for places, objects and footage, a browser for portraits. |
+| `art/` | The scripts that draw them: Blender (`bpy`) for places, objects and footage. `faces.py` cuts up the portrait sheet, which was made with Gemini. |
 | `tests/` | Automatic checks. |
 
 To add a case, write a folder like `src/cases/second-glass/`, then add it to `src/cases/index.ts`.
 
 ## Credits
 
-3D models and textures: [Poly Haven](https://polyhaven.com) (CC0). Fonts: Archivo, Newsreader, Courier Prime, Kalam (SIL Open Font License). Everything else was made for this game. All people, places and events are invented.
+3D models and textures: [Poly Haven](https://polyhaven.com) (CC0). Fonts: Archivo, Newsreader, Courier Prime, Kalam (SIL Open Font License). The portraits were generated with Gemini. Everything else was made for this game. All people, places and events are invented.

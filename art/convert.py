@@ -12,9 +12,6 @@ for k, p in src.items():
     if os.path.exists(j): spots[k] = {a: [round(x, 4) for x in b] for a, b in json.load(open(j)).items()}
     o = f'{O}/{k}.webp'
     if new(p, o): save(Image.open(p), o, 84); n += 1
-for p in glob.glob(F + '/p/*.png'):
-    o = f'{O}/p/{os.path.basename(p)[:-4]}.webp'
-    if new(p, o): save(Image.open(p), o, 84); n += 1
 for p in (glob.glob(H + '/out/ev/*.png') if '--draft' in sys.argv else []) + glob.glob(F + '/ev/*.png'):
     o = f'{O}/ev/{os.path.basename(p)[:-4]}.webp'
     if new(p, o): save(Image.open(p), o, 84); n += 1
