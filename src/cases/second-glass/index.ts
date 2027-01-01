@@ -1,0 +1,15 @@
+import type { CaseFile } from '../../engine/types';
+import { people } from './people';
+import { statements } from './statements';
+import { locations, roads } from './locations';
+import { evidence } from './evidence';
+import { calls, events, footage, hints, insights, leads, opinions, requests, warrants } from './work';
+import { briefing, claims, epilogue, judge, missed, outcomes, resolution } from './ending';
+
+export const secondGlass: CaseFile = {
+  id: 'second-glass', no: '01', title: 'The Second Glass', concept: 'A death in a quiet lane', day1: 'Tuesday 14 November', days: 5,
+  start: 'D1 08:10', startLoc: 'hq', hq: 'hq', briefing,
+  begin: { ev: ['report', 'wife_prelim', 'neighbour_note', 'hale_call'], pe: ['daniel', 'claire', 'marcus', 'agnes', 'iris', 'cho'], loc: ['hq', 'mercer', 'office'] },
+  people, locations, roads, evidence, statements, requests, calls, footage, events, leads, hints, insights, warrants, opinions,
+  claims, culprit: 'jo', judge, outcomes, resolution, epilogue, missed,
+};

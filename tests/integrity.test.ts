@@ -1,0 +1,45 @@
+import { expect, test } from 'vitest';
+import { secondGlass as c } from '../src/cases/second-glass';
+import { TRUTH } from '../src/cases/second-glass/truth';
+import { route } from '../src/engine/engine';
+import { T } from '../src/engine/time';
+
+const tokens = new Map<string, string>();
+const flagsSet = new Set<string>(['warrant_jo', 'warrant_marcus', 'returned']);
+const walk = (x: unknown, path: string) => {
+  if (typeof x === 'string') { const m = /^(ev|st|fl|pe|loc|mk|done|iv|did|rap|ins|cctv|cap):([\w>=\-:]+)$/.exec(x); if (m) tokens.set(x, path); return; }
+  if (Array.isArray(x)) return x.forEach((y, i) => walk(y, `${path}[${(y as { id?: string })?.id ?? i}]`));
+  if (x && typeof x === 'object') for (const [k, v] of Object.entries(x)) {
+    if (/^(ev|st|fl|pe|loc|mk|cctv):\w+$/.test(k)) tokens.set(k, path);
+    if (k === 'eff' && v) { for (const f of (v as { fl?: string[] }).fl ?? []) flagsSet.add(f); for (const [q, ids] of Object.entries(v)) if (Array.isArray(ids) && ['ev', 'st', 'pe', 'loc', 'cctv'].includes(q)) ids.forEach((i: string) => tokens.set(`${q}:${i}`, path + '.eff')); }
+    walk(v, `${path}.${k}`);
+  }
+};
+walk(c, 'case');
+const ids = (xs: { id: string }[]) => new Set(xs.map((x) => x.id));
+const E = ids(c.evidence), S = ids(c.statements), P = ids(c.people), L = ids(c.locations), F = ids(c.footage), R = ids(c.requests), I = ids(c.insights);
+const M = new Set(c.footage.flatMap((f) => f.segs.flatMap((s) => (s.marks ?? []).map((m) => m.id))));
+
+test('no id is used that does not exist', () => {
+  const bad: string[] = [];
+  for (const [t, path] of tokens) {
+    const [k, v] = [t.slice(0, t.indexOf(':')), t.slice(t.indexOf(':') + 1)];
+    const ok = k === 'ev' ? E.has(v) : k === 'st' ? S.has(v) : k === 'pe' || k === 'iv' ? P.has(v) : k === 'loc' ? L.has(v) : k === 'mk' ? M.has(v) : k === 'done' ? R.has(v) : k === 'cctv' ? F.has(v) : k === 'fl' ? flagsSet.has(v) : k === 'ins' ? I.has(v) : k === 'rap' ? P.has(v.split('>')[0]) : true;
+    if (!ok) bad.push(`${t}  at ${path}`);
+  }
+  expect(bad).toEqual([]);
+});
+test('ids are unique', () => {
+  for (const xs of [c.evidence, c.statements, c.people, c.locations, c.footage, c.requests, c.insights, c.events, c.calls, c.leads, c.hints, c.claims]) expect(new Set(xs.map((x) => x.id)).size).toBe(xs.length);
+});
+test('marks stay inside their segments', () => { for (const f of c.footage) for (const s of f.segs) for (const m of s.marks ?? []) expect(m.to < s.frames && m.from <= m.to, `${f.id}/${s.id}/${m.id}`).toBe(true); });
+test('the truth is physically possible', () => {
+  for (const who of ['daniel', 'claire', 'marcus', 'jo']) {
+    const ms = TRUTH.moves.filter((m) => m[0] === who);
+    for (let i = 1; i < ms.length; i++) { const gap = T(ms[i][2]) - T(ms[i - 1][3]), need = route(c, ms[i - 1][1], ms[i][1]).min; expect(gap >= need - 2, `${who} ${ms[i - 1][1]}→${ms[i][1]}: ${gap} min for a ${need} min drive`).toBe(true); expect(gap < 0).toBe(false); }
+  }
+});
+test('the case is as large as promised', () => {
+  expect(c.people.filter((p) => p.suspect).length).toBeGreaterThanOrEqual(5); expect(c.evidence.length).toBeGreaterThanOrEqual(45); expect(c.requests.length).toBeGreaterThanOrEqual(15);
+  expect(c.footage.length).toBeGreaterThanOrEqual(4); expect(c.locations.find((l) => l.id === 'mercer')!.views.length).toBeGreaterThanOrEqual(8);
+});
