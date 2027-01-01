@@ -1,0 +1,11 @@
+import { createRoot } from 'react-dom/client';
+import '@fontsource-variable/archivo/wdth.css';
+import '@fontsource-variable/newsreader';
+import '@fontsource/courier-prime/400.css';
+import '@fontsource/courier-prime/700.css';
+import '@fontsource/kalam/300.css';
+import '@fontsource/kalam/400.css';
+import './ui/style.css';
+import { App } from './ui/App';
+createRoot(document.getElementById('root')!).render(<App />);
+if ('serviceWorker' in navigator && import.meta.env.PROD) window.addEventListener('load', () => { navigator.serviceWorker.register('./sw.js').catch(() => {}); });

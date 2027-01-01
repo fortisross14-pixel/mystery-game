@@ -59,9 +59,9 @@ export const footage: Footage[] = [
     sg('b1', 'D0 22:20:14', 8, 1, [['volvo_passes', 2, 6]]), sg('b2', 'D0 23:18:30', 10, 1, [['ray_van', 1, 9]]), sg('b3', 'D0 23:24:05', 14, 1, [['volvo_fuel', 2, 13], ['ray_van', 0, 8]]), sg('b4', 'D0 23:30:12', 16, 1, [['bin_drop', 2, 10], ['volvo_fuel', 0, 15]])] },
   { id: 'shopcam', name: 'Door camera, Fenner’s Garage', place: 'Shop door and counter', loc: 'fenner', min: 20, expires: 'D4 06:00', note: 'Overwritten after three days.', cols: 4, w: 800, h: 450, segs: [
     sg('c1', 'D0 23:21:40', 10, 1, [['ray_shop', 1, 9]]), sg('c2', 'D0 23:26:02', 14, 1, [['height', 2, 8], ['counter', 9, 13]])] },
-  { id: 'bridgecam', name: 'Traffic camera W-09, Wick Bridge', place: 'Looking toward Wick Hollow', loc: 'bridge', min: 20, note: 'County Highways. Network time.', cols: 4, w: 800, h: 450, segs: [
+  { id: 'bridgecam', name: 'Traffic camera W-09, Wick Bridge', place: 'Looking toward Wick Hollow', loc: 'bridge', min: 20, note: 'County Highways. Network time.', cols: 4, w: 1200, h: 675, segs: [
     sg('d1', 'D0 22:11:08', 10, .5, [['volvo_bridge', 1, 8], ['plate', 4, 8]]), sg('d2', 'D0 23:02:51', 8, .5), sg('d3', 'D0 23:40:02', 20, 4, [['volvo_bridge', 1, 19], ['bridge_stop', 4, 16]])] },
-  { id: 'barcam', name: 'Door camera, The Lantern', place: 'The bar', loc: 'lantern', min: 20, note: 'Clock checked by the bar manager. He’s proud of it.', cols: 4, w: 800, h: 450, segs: [
+  { id: 'barcam', name: 'Door camera, The Lantern', place: 'The door and the corner', loc: 'lantern', min: 20, note: 'Clock checked by the bar manager. He’s proud of it.', cols: 4, w: 800, h: 450, segs: [
     sg('f1', 'D0 21:55:03', 10, 1, [['marcus_bar', 2, 9]]), sg('f2', 'D0 22:49:20', 8, 2, [['marcus_bar', 0, 7], ['brandt', 0, 7]]), sg('f3', 'D0 23:40:10', 10, 1, [['marcus_bar', 0, 8]])] },
 ];
 

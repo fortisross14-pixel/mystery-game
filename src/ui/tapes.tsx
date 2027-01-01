@@ -1,0 +1,35 @@
+import { useEffect, useRef, useState } from 'react';
+import type { Footage } from '../engine/types';
+import { capture, has, watch } from '../engine/engine';
+import { T, clock, clockS, dur, stamp, weekday } from '../engine/time';
+import { Btn, Cost, Desk, Frame, Icon, Zoomer, cx } from './bits';
+import { frameOf, frameTime } from './keys';
+import { tape } from './art';
+import { useGame } from './store';
+import { ambience, play } from './sound';
+
+export function Tapes() {
+  const { c, s, go, nav, run } = useGame(), held = c.footage.filter((f) => f.id in s.cctv), ex = held.find((f) => f.id === nav.a); useEffect(() => ambience('office'), []);
+  const [second, setSecond] = useState<string | null>(null);
+  if (ex && ex.id in s.watched) return <section className={cx('cctv', second && 'two')}><header><Btn icon="back" title="All recordings" on={() => go('tapes')} /><h1>{ex.name}</h1><span className="gap" />{held.filter((f) => f.id in s.watched).length > 0 && <label className="secsel"><Icon n="split" /><select value={second ?? ''} onChange={(e) => setSecond(e.target.value || null)} aria-label="Second monitor"><option value="">One monitor</option>{held.filter((f) => f.id in s.watched).map((f) => <option key={f.id} value={f.id}>And {f.name}</option>)}</select></label>}</header>
+    <div className="mons"><Monitor key={ex.id} f={ex} at={nav.b} />{second && <Monitor key={second + '2'} f={held.find((f) => f.id === second)!} />}</div></section>;
+  const wanted = c.footage.filter((f) => !(f.id in s.cctv) && f.loc in s.places && f.expires && s.now > T(f.expires));
+  return <Desk title="Recordings" sub={held.length ? 'Going through one takes time once. After that you can watch it as often as you like.' : undefined}><div className="reels">{held.map((f) => <article key={f.id} className="reel"><div className="rv"><Frame f={frameOf(c, f.id, f.segs[0].id, 0)} /></div><div><h2>{f.name}</h2><p>{f.note}</p>{f.id in s.watched ? <Btn kind="main" icon="play" on={() => go('tapes', f.id)}>Watch</Btn> : <Btn kind="main" icon="tapes" on={() => void run(f.min, (x) => watch(c, x, f.id)).then((x) => { if (x) { play('tape'); go('tapes', f.id); } })}>Go through it <Cost min={f.min} s={s} /></Btn>}</div></article>)}
+    {!held.length && <p className="none">You haven’t got any recordings. Look for cameras where you go, and ask whoever owns them.</p>}{wanted.map((f) => <p key={f.id} className="none">{f.name}: wiped before anyone asked for it.</p>)}</div>{void has}</Desk>;
+}
+const SPEED = [.5, 1, 2, 4];
+function Monitor({ f, at }: { f: Footage; at?: string }) {
+  const { c, s, edit, put, say, open } = useGame(), a = at?.split(':'), [seg, setSeg] = useState(a?.[0] ?? f.segs[0].id), [fr, setFr] = useState(a ? +a[1] : 0), [on, setOn] = useState(false), [sp, setSp] = useState(1), [fix, setFix] = useState(false), g = f.segs.find((x) => x.id === seg)!, i = f.segs.indexOf(g), last = useRef(0);
+  useEffect(() => { for (const x of f.segs) { const im = new Image(); im.src = tape(f.id, x.id); } }, [f]);
+  useEffect(() => { if (!on) return; let id = 0; const go = (t: number) => { if (t - last.current > 520 / sp) { last.current = t; setFr((x) => { if (x + 1 >= g.frames) { setOn(false); return x; } return x + 1; }); } id = requestAnimationFrame(go); }; id = requestAnimationFrame(go); return () => cancelAnimationFrame(id); }, [on, sp, g]);
+  const time = frameTime(c, f.id, seg, fr), off = s.offset[f.id] ?? 0, id = `${f.id}-${seg}-${fr}`, got = id in s.caps, marks = s.bookmarks.filter((b) => b.src === f.id), step = (n: number) => { setOn(false); play('click'); const x = fr + n; if (x < 0 && i > 0) { setSeg(f.segs[i - 1].id); setFr(f.segs[i - 1].frames - 1); } else if (x >= g.frames && i < f.segs.length - 1) { setSeg(f.segs[i + 1].id); setFr(0); } else setFr(Math.max(0, Math.min(g.frames - 1, x))); };
+  const cap = () => { setOn(false); const r = capture(c, s, f.id, seg, fr); put(r.s); play('shutter'); say({ title: 'Frame captured' }); open('cap:' + r.id); };
+  useEffect(() => { const k = (e: KeyboardEvent) => { if ((e.target as HTMLElement).closest('input,textarea,select')) return; if (e.key === 'ArrowRight') step(1); if (e.key === 'ArrowLeft') step(-1); if (e.key === ' ') { e.preventDefault(); setOn((x) => !x); } }; addEventListener('keydown', k); return () => removeEventListener('keydown', k); });
+  return <div className="mon"><div className="glass" style={{ aspectRatio: `${f.w}/${f.h}` }}><Zoomer max={6} reset={f.id}><Frame f={frameOf(c, f.id, seg, fr)} cls="live" /></Zoomer><span className="burn">{f.place.toUpperCase()}<br />{weekday(time).slice(0, 3).toUpperCase()} {clockS(time)}</span>{off !== 0 && <span className="real">Corrected: {clockS(time + off)}</span>}<span className="scan" /></div>
+    <div className="segs">{f.segs.map((x) => <button key={x.id} className={cx(x.id === seg && 'on')} onClick={() => { setSeg(x.id); setFr(0); setOn(false); play('tape'); }}>{clock(T(x.at))}</button>)}</div>
+    <div className="scrub"><input type="range" min={0} max={g.frames - 1} value={fr} onChange={(e) => { setOn(false); setFr(+e.target.value); }} aria-label="Position" />{marks.filter((b) => b.seg === seg).map((b, k) => <i key={k} style={{ left: `${(b.frame / Math.max(1, g.frames - 1)) * 100}%` }} />)}</div>
+    <div className="ctl"><Btn icon="prev" title="One frame back" on={() => step(-1)} /><Btn kind="main" icon={on ? 'pause' : 'play'} title={on ? 'Pause' : 'Play'} on={() => { if (fr >= g.frames - 1) setFr(0); setOn(!on); play('click'); }} /><Btn icon="next" title="One frame on" on={() => step(1)} /><Btn on={() => setSp(SPEED[(SPEED.indexOf(sp) + 1) % SPEED.length])} title="Speed">{sp === .5 ? '½' : sp}×</Btn><span className="gap" /><Btn icon="bookmark" title="Bookmark this moment" on={() => { edit((x) => { const k = x.bookmarks.findIndex((b) => b.src === f.id && b.seg === seg && b.frame === fr); if (k >= 0) x.bookmarks.splice(k, 1); else x.bookmarks.push({ src: f.id, seg, frame: fr, text: '' }); }); play('click'); }} kind={marks.some((b) => b.seg === seg && b.frame === fr) ? 'red' : undefined} /><Btn on={() => setFix(!fix)} title="Correct the clock">Clock</Btn><Btn kind="main" icon="camera" on={got ? () => open('cap:' + id) : cap}>{got ? 'Captured' : 'Capture'}</Btn></div>
+    {fix && <div className="fix"><span>If you can show that this camera’s clock is wrong, correct it here. Recorded times won’t change, but you’ll see both.</span><div className="row"><Btn icon="minus" title="One minute earlier" on={() => edit((x) => { x.offset[f.id] = (x.offset[f.id] ?? 0) - 1; })} /><b>{off === 0 ? 'As recorded' : `${off > 0 ? '+' : '−'}${dur(Math.abs(off))}`}</b><Btn icon="plus" title="One minute later" on={() => edit((x) => { x.offset[f.id] = (x.offset[f.id] ?? 0) + 1; })} /></div></div>}
+    {marks.length > 0 && <div className="bms">{marks.map((b, k) => <button key={k} onClick={() => { setSeg(b.seg); setFr(b.frame); setOn(false); }}><Icon n="bookmark" />{clockS(frameTime(c, f.id, b.seg, b.frame))}</button>)}</div>}</div>;
+}
+export { stamp };

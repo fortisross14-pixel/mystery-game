@@ -14,3 +14,5 @@ export const weekday = (t: number) => DN[(((dayOf(t) - 1) % 7) + 7) % 7];
 export const stamp = (t: number) => `${weekday(t)} ${clock(t)}`;
 export const dur = (m: number) => (m < 60 ? `${m} min` : m % 60 ? `${Math.floor(m / 60)} h ${m % 60} min` : `${m / 60} h`);
 export const DAY_START = 8 * 60, DAY_END = 19 * 60, NIGHT = 23 * 60;
+const FULL = ['Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday', 'Monday'];
+export const dayName = (t: number) => FULL[(((dayOf(t) - 1) % 7) + 7) % 7];

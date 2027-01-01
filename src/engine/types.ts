@@ -86,7 +86,7 @@ export interface Warrant { who: string; grounds: Record<string, number>; need: n
 // --- submission
 export interface Choice { id: string; text: string; cond?: Cond }
 export interface Claim {
-  id: string; q: string; help?: string; kind: 'person' | 'one' | 'many' | 'order' | 'rebut'; options?: Choice[];
+  id: string; q: string; /** two or three words for the list */ short?: string; help?: string; kind: 'person' | 'one' | 'many' | 'order' | 'rebut'; options?: Choice[];
   right: string[]; points: number; part?: Record<string, number>;
   exhibits?: number; support?: Record<string, number>; enough?: number;
   /** rebut: which other suspect this claim is about */ about?: string;

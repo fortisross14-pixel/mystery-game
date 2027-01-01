@@ -185,7 +185,7 @@ def wall(length, height, loc, m, rot=0, holes=(), thick=.15, skirting=None):
         spans = sorted((h[2], h[3]) for h in holes if h[0] <= a and h[1] >= b); z = 0
         for s, e in spans + [(height, height)]:
             if s > z + 1e-6:
-                o = box((b - a, thick, s - z), (0, 0, 0), m); o.matrix_world = M @ Matrix.Translation(((a + b) / 2, thick / 2, (z + s) / 2)); out.append(o)
+                o = box((b - a, thick, s - z), (0, 0, 0), m); o.data.transform(Matrix.Rotation(R(rot), 4, 'Z')); o.location = (M @ Matrix.Translation(((a + b) / 2, thick / 2, (z + s) / 2))).translation; out.append(o)
             z = max(z, e)
     if skirting:
         for a, b in zip(xs, xs[1:]):
@@ -292,7 +292,7 @@ def _project():
         res[id] = [round(x0, 4), round(y0, 4), round(x1 - x0, 4), round(y1 - y0, 4)]
     return res
 
-def render(name, w=1600, h=900, samples=110, exposure=0.0, spots=True, look=None, noise=False):
+def render(name, w=1600, h=900, samples=56, exposure=0.0, spots=True, look=None, noise=False):
     s = bpy.context.scene; f = .4 if FAST else 1
     s.render.resolution_x = int(w * f); s.render.resolution_y = int(h * f); s.render.resolution_percentage = 100
     s.cycles.samples = 24 if FAST else samples; s.view_settings.exposure = exposure
@@ -463,8 +463,16 @@ def figure(loc, rot=0, height=1.75, pose='stand', coat=None, top=(.1, .1, .12), 
         body += [(sh, el, .062 * w, .048), (el, ha, .048, .038)]
         caps([(ha, (ha[0] + .05, ha[1], ha[2] - .05), .035, .03)], mat(skin, .6), .012)
         if carry and i == 1: carry(M @ Matrix.Translation(ha))
-    if coat and not sit: body += [((0, 0, hipz + .1), (-.02, .03, .45), .15 * w, .2 * w), ((0, 0, hipz + .1), (.04 * sw, -.03, .45), .15 * w, .2 * w)]
     caps(body, mat(c, .85))
+    if coat and not sit:
+        vs, fs, S_ = [], [], 40
+        for q in range(9):
+            f = q / 8
+            for j in range(S_):
+                a = 2 * math.pi * j / S_; g = 1 + .07 * f * math.sin(7 * a + 1); rx = (.13 + .075 * f + abs(sw) * .07 * f) * w * g; ry = (.165 + .045 * f) * w * g; vs.append((lean * .3 * (1 - f) + rx * math.cos(a) + .02 * sw * f * math.sin(a), ry * math.sin(a), hipz + .2 - (hipz - .22) * f))
+        for q in range(8):
+            for j in range(S_): a, b = q * S_ + j, q * S_ + (j + 1) % S_; fs.append((a, b, b + S_, a + S_))
+        me = bpy.data.meshes.new('skirt'); me.from_pydata(vs, [], fs); [setattr(pp, 'use_smooth', True) for pp in me.polygons]; o = _add(me, 'skirt', mat(c, .85)); so = o.modifiers.new('s', 'SOLIDIFY'); so.thickness = .012; o.matrix_world = M; out.append(o)
     hz = shz + .25; hc = (lean + .02, 0, hz)
     caps([((hc[0], 0, hz - .03), (hc[0], 0, hz + .03), .085, .098), (neck, (hc[0], 0, hz - .05), .052, .055), ((hc[0] + .09, 0, hz - .03), (hc[0] + .1, 0, hz - .035), .014, .014)], mat(skin, .6), .011)
     if hood: caps([((hc[0] - .035, 0, hz - .06), (hc[0] - .035, 0, hz + .045), .118, .118), ((hc[0] - .05, 0, hz - .1), (hc[0] - .07, 0, hz - .2), .12, .14)], mat(c, .9), .014)
@@ -473,3 +481,152 @@ def figure(loc, rot=0, height=1.75, pose='stand', coat=None, top=(.1, .1, .12), 
         if longhair: hr += [((hc[0] - .05, .05, hz), (hc[0] - .05, .06, hz - .16), .07, .055), ((hc[0] - .05, -.05, hz), (hc[0] - .05, -.06, hz - .16), .07, .055)]
         caps(hr, mat(hair, .6), .012)
     return out
+
+# ---------- rooms, houses, backdrops
+def room(W, D, H, wm, fm, back=(), left=(), right=(), trim=None, ceil=None, rightm=None, leftm=None):
+    """Three-walled set: camera stands at y=0 looking toward +y. left/right holes are (y0,y1,z0,z1)."""
+    trim = trim or mat((.7, .69, .65), .45)
+    plane(W, D + 1, (W / 2, D / 2 - .5, 0), fm); plane(W, D + 1, (W / 2, D / 2 - .5, H), ceil or mat((.72, .71, .68), .9), (180, 0, 0))
+    wall(W, H, (0, D, 0), wm, 0, back, skirting=trim); wall(D, H, (0, 0, 0), leftm or wm, 90, left, skirting=trim)
+    wall(D, H, (W, D, 0), rightm or wm, -90, [(D - h[1], D - h[0], h[2], h[3]) for h in right], skirting=trim)
+def backdrop(img, side, D=0, W=0, z=1.6, size=(9, 5), e=1.0, off=2.2, at=None):
+    m = image_mat(f'assets/gen/{img}.png', emit=e, rough=1); m.node_tree.nodes['Principled BSDF'].inputs['Base Color'].default_value = (0, 0, 0, 1)
+    for l in list(m.node_tree.links):
+        if l.to_socket.name == 'Base Color': m.node_tree.links.remove(l)
+    if side == 'back': return plane(*size, (at if at is not None else W / 2, D + off, z), m, (90, 0, 0))
+    if side == 'left': return plane(*size, (-off, at if at is not None else D / 2, z), m, (90, 0, 90))
+    return plane(*size, (W + off, at if at is not None else D / 2, z), m, (90, 0, -90))
+def door(loc, rot=0, w=.84, h=2.03, color=(.62, .61, .57), glassy=False, knob=1, number=None):
+    M = Matrix.Translation(loc) @ Matrix.Rotation(R(rot), 4, 'Z'); m = mat(color, .4); out = []
+    def b(size, p, mm=m, bev=.004): o = box(size, (0, 0, 0), mm, bevel=bev); o.matrix_world = M @ Matrix.Translation(p); out.append(o); return o
+    b((w, .045, h), (0, 0, h / 2))
+    for x in (-w / 2 - .05, w / 2 + .05): b((.1, .07, h + .1), (x, 0, h / 2 + .05), mat((.72, .71, .67), .45))
+    b((w + .2, .07, .1), (0, 0, h + .05), mat((.72, .71, .67), .45))
+    for z, hh in ((.5, .62), (1.38, .85)):
+        for x in (-w * .22, w * .22): b((w * .34, .02, hh), (x, -.02, z), mat((.05, .07, .08), .1) if glassy and z > 1 else m, .008)
+    o = ball(.028, (0, 0, 0), mat((.5, .38, .2), .25, 1)); o.matrix_world = M @ Matrix.Translation((knob * (w / 2 - .07), -.06, 1.0)); out.append(o)
+    if number: t = text(number, .1, (0, 0, 0), mat((.6, .5, .3), .3, .9), depth=.004); t.matrix_world = M @ Matrix.Translation((0, -.035, 1.62)) @ Matrix.Rotation(R(90), 4, 'X')
+    return out
+def house(x0, y0, w, d, h, rh, wm, rm, wins=(), drawn=(), gable='x', trim=None):
+    """Front faces -y. wins: (x, z, w, h, lit)."""
+    trim = trim or mat((.78, .77, .73), .5); cx, cy = x0 + w / 2, y0 + d / 2
+    box((w, d, h), (cx, cy, h / 2), wm); ov = .35
+    X = Matrix(((0, 0, 1, 0), (1, 0, 0, 0), (0, 1, 0, 0), (0, 0, 0, 1)))  # profile (y,z) extruded along x
+    if gable == 'x':
+        r = poly([(-d / 2 - ov, -.1), (0, rh), (d / 2 + ov, -.1), (d / 2 + ov, -.26), (0, rh - .2), (-d / 2 - ov, -.26)], w + .5, rm); r.matrix_world = Matrix.Translation((x0 - .25, cy, h + .12)) @ X
+        g = poly([(-d / 2, 0), (0, rh - .1), (d / 2, 0)], w, wm); g.matrix_world = Matrix.Translation((x0, cy, h - .02)) @ X
+    else:
+        Y = Matrix(((1, 0, 0, 0), (0, 0, -1, 0), (0, 1, 0, 0), (0, 0, 0, 1)))
+        r = poly([(-w / 2 - ov, -.1), (0, rh), (w / 2 + ov, -.1), (w / 2 + ov, -.26), (0, rh - .2), (-w / 2 - ov, -.26)], d + .5, rm); r.matrix_world = Matrix.Translation((cx, y0 + d + .25, h + .12)) @ Y
+        g = poly([(-w / 2, 0), (0, rh - .1), (w / 2, 0)], d, wm); g.matrix_world = Matrix.Translation((cx, y0 + d, h - .02)) @ Y
+    box((w + .5, .12, .14), (cx, y0 - ov, h + .0), trim)
+    for (x, z, ww, hh, lit) in wins:
+        m = mat((1, .62, .3), .5, emit=lit) if lit else mat((.02, .028, .034), .04, coat=1)
+        box((ww, .04, hh), (x, y0 - .01, z + hh / 2), m); window(ww, hh, (x, y0 - .07, z), 0, trim, depth=.1, bars=(1, 1))
+        if lit: [curtain(.3, hh, (x + s * (ww / 2 - .16), y0 - .035, z), mat((.5, .3, .2), .9), waves=3, amp=.012) for s in (-1, 1)]
+def scatter(name, n, area_, only=None, s=(.8, 1.2), seed=5, avoid=None):
+    rnd = random.Random(seed); x0, x1, y0, y1 = area_; out = []
+    for _ in range(n):
+        x, y = rnd.uniform(x0, x1), rnd.uniform(y0, y1)
+        if avoid and avoid(x, y): continue
+        out += load(name, (x, y, 0), rnd.uniform(0, 360), rnd.uniform(*s), only=rnd.choice(only) if only else None)
+    return out
+LEAF = ['grass_medium_01_small_a_LOD0', 'grass_medium_01_small_b_LOD0', 'grass_medium_01_mid_b_LOD0', 'grass_medium_01_mid_c_LOD0']
+def paper(w, h, loc, rot=0, lines=8, color=(.86, .84, .78), z=0, hand=False):
+    o = [box((w, h, .0012), loc, mat(color, .8), (0, 0, rot))]; M = Matrix.Translation(loc) @ Matrix.Rotation(R(rot), 4, 'Z'); ink = mat((.12, .13, .2) if hand else (.25, .25, .25), .9); rnd = random.Random(lines)
+    for i in range(lines):
+        L = w * rnd.uniform(.4, .8); q = box((L, h * .012, .0004), (0, 0, 0), ink); q.matrix_world = M @ Matrix.Translation((-w * .4 + L / 2, h * (.38 - .8 * i / max(1, lines)), .0009)); o.append(q)
+    return o
+def mug(loc, color=(.7, .68, .62), r=.04, h=.095, fill=None):
+    o = [lathe([(.0001, 0), (r, 0), (r, h), (r - .004, h), (r - .004, .006), (.0001, .006)], loc, mat(color, .35))]
+    if fill: o.append(cyl(r - .005, .002, (loc[0], loc[1], loc[2] + h * .8), mat(fill, .1)))
+    t = bpy.data.meshes.new('h'); bm = bmesh.new(); M = Matrix.Translation((r + .008, 0, h * .5)) @ Matrix.Rotation(R(90), 4, 'X')
+    vs = []; n = 12
+    for i in range(n + 1):
+        a = -1.6 + 3.2 * i / n; c = Vector((.024 * math.cos(a), .028 * math.sin(a), 0)); vs.append([bm.verts.new(M @ (c + Vector((.0045 * math.cos(b) * math.cos(a), .0045 * math.cos(b) * math.sin(a), .0045 * math.sin(b))))) for b in [k * math.pi / 3 for k in range(6)]])
+    for a, b in zip(vs, vs[1:]):
+        for k in range(6): bm.faces.new((a[k], a[(k + 1) % 6], b[(k + 1) % 6], b[k]))
+    bm.to_mesh(t); bm.free(); o.append(_add(t, 'h', mat(color, .35), loc)); return o
+def jacket(loc, color, h=.95, w=.42, rot=0, hood=False):
+    """A coat hanging from its loop against a wall behind it (+y)."""
+    M = Matrix.Translation(loc) @ Matrix.Rotation(R(rot), 4, 'Z') @ Matrix.Translation((0, -.075, .03)); m = tex('rough_linen', .22, tint=tuple(min(1.6, c * (2.1, 1.95, 1.7)[i]) for i, c in enumerate(color)), rough=.95); dk = mat(tuple(c * .28 for c in color), .95); out = []; k = w / .42; rnd = random.Random(int(loc[0] * 97 + loc[1] * 31))
+    def lerp(tab, v):
+        for (a, *x), (b, *y) in zip(tab, tab[1:]):
+            if a <= v <= b: f = (v - a) / (b - a); f = f * f * (3 - 2 * f); return [p + (q - p) * f for p, q in zip(x, y)]
+        return tab[-1][1:]
+    def tube(tab, path, n, seg, folds, ph, mm):
+        vs = []; fs = []
+        for i in range(n + 1):
+            f = i / n; rx, ry, fo = lerp(tab, f); cx, cy, cz = path(f)
+            for j in range(seg):
+                a = 2 * math.pi * j / seg; g = 1 + fo * (math.sin(folds * a + ph + 1.2 * f) + .6 * math.sin((folds * 2 - 1) * a + ph * 2 - f * 2)); vs.append((cx + rx * g * math.cos(a), cy + ry * g * math.sin(a), cz + .006 * math.sin(3 * a + ph) * f))
+        for i in range(n):
+            for j in range(seg): a, b = i * seg + j, i * seg + (j + 1) % seg; fs.append((a, b, b + seg, a + seg))
+        me = bpy.data.meshes.new('coat'); me.from_pydata(vs, [], fs); [setattr(p, 'use_smooth', True) for p in me.polygons]; o = _add(me, 'coat', mm); s = o.modifiers.new('s', 'SOLIDIFY'); s.thickness = .006; s2 = o.modifiers.new('u', 'SUBSURF'); s2.levels = s2.render_levels = 1; o.matrix_world = M; out.append(o)
+    tube([(0, .045 * k, .03, 0), (.05, .075 * k, .045, .02), (.14, .185 * k, .07, .02), (.3, .18 * k, .075, .035), (.62, .185 * k, .07, .06), (1, .225 * k, .075, .1)], lambda f: (.012 * math.sin(f * 5), 0, -.02 - h * f), 34, 72, 6, rnd.random() * 6, m)
+    for s in (-1, 1): tube([(0, .055, .05, .0), (.12, .066, .058, .04), (.5, .057, .05, .09), (.9, .05, .044, .05), (1, .053, .046, .02)], lambda f, s=s: (s * k * (.165 + .05 * math.sin(f * 2.2)), -.018 - .03 * f, -.11 - .66 * min(h, .95) * f), 20, 28, 3, rnd.random() * 6, m)
+    st = box((.018, .006, h * .8), (0, 0, 0), dk, bevel=.002); st.matrix_world = M @ Matrix.Translation((.012, -.078, -.13 - h * .42)); out.append(st)
+    for i in range(5): q = cyl(.0085, .006, (0, 0, 0), mat((.12, .08, .05), .35)); q.matrix_world = M @ Matrix.Translation((-.012, -.083, -.2 - h * .15 * i)) @ Matrix.Rotation(R(90), 4, 'X'); out.append(q)
+    for s in (-1, 1):
+        q = box((.11, .012, .03), (0, 0, 0), m, bevel=.005); q.matrix_world = M @ Matrix.Translation((s * .1, -.078, -h * .62)) @ Matrix.Rotation(R(s * 9), 4, 'Y'); out.append(q)
+        if not hood: q = poly([(0, 0), (.085, -.02), (.06, -.13), (.0, -.15)], .012, m, bevel=.004); q.matrix_world = M @ Matrix.Translation((.012, -.07, -.05)) @ Matrix.Diagonal((s, 1, 1, 1)) @ Matrix.Rotation(R(90), 4, 'X') @ Matrix.Rotation(R(-8), 4, 'X'); out.append(q)
+    if hood:
+        tube([(0, .03, .03, 0), (.12, .09, .06, .03), (.45, .115, .075, .05), (.8, .1, .06, .05), (1, .06, .03, 0)], lambda f: (0, -.06 - .03 * math.sin(f * 3), -.005 - .24 * f), 16, 40, 4, 1, m); q = ball(1, (0, 0, 0), dk); q.matrix_world = M @ Matrix.Translation((0, -.125, -.11)) @ Matrix.Diagonal((.06, .02, .075, 1)); out.append(q)
+    return out
+def tap(loc, rot=0):
+    M = Matrix.Translation(loc) @ Matrix.Rotation(R(rot), 4, 'Z'); c = mat((.6, .6, .6), .12, 1)
+    for a in (cyl(.014, .26, (0, 0, 0), c), cyl(.011, .2, (0, 0, 0), c)): pass
+    bpy.context.scene.collection.objects[-2].matrix_world = M @ Matrix.Translation((0, 0, .13)); bpy.context.scene.collection.objects[-1].matrix_world = M @ Matrix.Translation((0, -.09, .26)) @ Matrix.Rotation(R(90), 4, 'X')
+def units(x0, x1, y, m, top, h=.86, d=.6, n=None, face=-1, z0=.1):
+    """Row of kitchen units along x with a worktop; fronts toward -y."""
+    n = n or max(1, round((x1 - x0) / .6)); w = (x1 - x0) / n; k = mat((.35, .33, .3), .3, .9)
+    box((x1 - x0, d - .03, h - z0), ((x0 + x1) / 2, y - d / 2 + .015, (h + z0) / 2), m); box((x1 - x0, d - .1, z0), ((x0 + x1) / 2, y - d / 2 + .05, z0 / 2), mat((.03, .03, .03), .7))
+    for i in range(n): box((w - .008, .02, h - z0 - .01), (x0 + w * (i + .5), y - d + .008, (h + z0) / 2), m, bevel=.003); cyl(.006, .12, (x0 + w * (i + .5) + (w / 2 - .05) * (1 if i % 2 else -1), y - d - .025, h - .14), k)
+    if top: box((x1 - x0 + .02, d + .03, .035), ((x0 + x1) / 2, y - d / 2 - .01, h + .0175), top, bevel=.004)
+
+def _leaf(w, h, m):
+    k = ('leaf', w, h, m.name)
+    if k not in _mats:
+        me = bpy.data.meshes.new('leaf'); me.from_pydata([(0, 0, 0), (w / 2, h * .45, .2 * w), (0, h, 0), (-w / 2, h * .45, .2 * w)], [], [(0, 1, 2), (0, 2, 3)]); o = _add(me, 'leaf', m); o.location = (0, 0, -50); _mats[k] = o
+    return _mats[k]
+def _emit(o, inst, n, size, rnd=.5, seed=1, upright=False):
+    ps = o.modifiers.new('p', 'PARTICLE_SYSTEM').particle_system; s = ps.settings; s.type = 'HAIR'; s.count = int(n * (.5 if FAST else 1)); s.hair_length = 1; s.render_type = 'OBJECT'; s.instance_object = inst; s.particle_size = size; s.size_random = rnd
+    s.use_advanced_hair = True; s.use_rotations = True; s.rotation_mode = 'NOR' if not upright else 'GLOB_Z'; s.phase_factor_random = 2; s.rotation_factor_random = .18 if upright else .45; ps.seed = seed; s.use_modifier_stack = False; return o
+def lawn(x0, x1, y0, y1, density=1100, h=.055, z=0, color=(.085, .12, .035)):
+    """Real blades of grass."""
+    w, d = x1 - x0, y1 - y0; n = int(w * d * density); o = plane(w, d, ((x0 + x1) / 2, (y0 + y1) / 2, z), mat((.06, .065, .03), .95)); bm = bmesh.new(); m = [mat(color, .7), mat((color[0] * 1.5, color[1] * 1.15, color[2]), .7)]
+    tuft = bpy.data.meshes.new('tuft'); vs = []; fs = []; r = random.Random(2)
+    for i in range(16):
+        a = r.uniform(0, 6.28); q = r.uniform(0, .05); x, y = q * math.cos(a), q * math.sin(a); L = r.uniform(.6, 1.2); b = r.uniform(.1, .5) * L; c = r.uniform(0, 6.28); W = .0035; k = len(vs)
+        vs += [(x - W * math.sin(c), y + W * math.cos(c), 0), (x + W * math.sin(c), y - W * math.cos(c), 0), (x + b * .35 * h * math.cos(c) + W * .7 * math.sin(c), y + b * .35 * h * math.sin(c) - W * .7 * math.cos(c), L * h * .6), (x + b * h * math.cos(c), y + b * h * math.sin(c), L * h)]; fs += [(k, k + 1, k + 2), (k, k + 2, k + 3)]
+    tuft.from_pydata(vs, [], fs); t = _add(tuft, 'tuft', m[0]); tuft.materials.append(m[1]); t.location = (0, 0, -50); t.rotation_euler = (0, 0, 0)
+    for i, f in enumerate(tuft.polygons): f.material_index = (i // 2) % 2
+    rnd = random.Random(7); n = int(n / 16 * (.6 if FAST else 1)); me = bpy.data.meshes.new('pts'); me.from_pydata([(rnd.uniform(x0, x1), rnd.uniform(y0, y1), z) for _ in range(n)], [], [])
+    _points(me, t, .7, 1.35); return o
+def _points(me, inst, s0, s1, tilt=.12, full=False):
+    """Scatter an object on loose points with geometry nodes."""
+    o = bpy.data.objects.new('scatter', me); bpy.context.collection.objects.link(o); g = bpy.data.node_groups.new('sc', 'GeometryNodeTree'); g.interface.new_socket('G', in_out='INPUT', socket_type='NodeSocketGeometry'); g.interface.new_socket('G', in_out='OUTPUT', socket_type='NodeSocketGeometry'); N = g.nodes; L = g.links
+    i, u = N.new('NodeGroupInput'), N.new('NodeGroupOutput'); q = N.new('GeometryNodeInstanceOnPoints'); ob = N.new('GeometryNodeObjectInfo'); ob.inputs['Object'].default_value = inst; ob.inputs['As Instance'].default_value = True
+    rv = N.new('FunctionNodeRandomValue'); rv.data_type = 'FLOAT_VECTOR'; a = 3.14 if full else tilt; rv.inputs[0].default_value = (-a, -a, -3.14); rv.inputs[1].default_value = (a, a, 3.14); sv = N.new('FunctionNodeRandomValue'); sv.data_type = 'FLOAT'; [s_ for s_ in sv.inputs if s_.name == 'Min' and s_.type == 'VALUE'][0].default_value = s0; [s_ for s_ in sv.inputs if s_.name == 'Max' and s_.type == 'VALUE'][0].default_value = s1
+    L.new(i.outputs[0], q.inputs['Points']); L.new(ob.outputs['Geometry'], q.inputs['Instance']); L.new(rv.outputs[0], q.inputs['Rotation']); L.new([s_ for s_ in sv.outputs if s_.type == 'VALUE'][0], q.inputs['Scale']); L.new(q.outputs[0], u.inputs[0]); md = o.modifiers.new('g', 'NODES'); md.node_group = g; return o
+def hedge(x0, x1, y0, y1, h, z=0, color=(.035, .06, .02), density=2600, leaf=.05):
+    core = box((x1 - x0 - .1, y1 - y0 - .1, h - .05), ((x0 + x1) / 2, (y0 + y1) / 2, z + h / 2), mat((.012, .018, .008), .95)); rnd = random.Random(x0 * 7 + y0); pts = []; w, d = x1 - x0, y1 - y0
+    for _ in range(int((2 * h * (w + d) + w * d) * density * (.6 if FAST else 1))):
+        f = rnd.choices('fbrlt', (w * h, w * h, d * h, d * h, w * d))[0]; j = rnd.gauss(0, .035); u, v = rnd.random(), rnd.random()
+        pts.append({'f': (x0 + u * w, y0 + j, z + v * h), 'b': (x0 + u * w, y1 + j, z + v * h), 'l': (x0 + j, y0 + u * d, z + v * h), 'r': (x1 + j, y0 + u * d, z + v * h), 't': (x0 + u * w, y0 + v * d, z + h + j)}[f])
+    me = bpy.data.meshes.new('pts'); me.from_pydata(pts, [], []); k = len(pts) // 3
+    for i, c in enumerate((color, (color[0] * 1.6, color[1] * 1.3, color[2]), (color[0] * 2.6, color[1] * 1.25, color[2] * .8))):
+        mm = bpy.data.meshes.new('pts'); mm.from_pydata(pts[i * k:(i + 1) * k], [], []); _points(mm, _leaf(leaf * .6, leaf, mat(c, .5)), .6, 1.3, full=True)
+    return core
+def leaves(n, area_, z=.01, seed=3, size=.07):
+    rnd = random.Random(seed); x0, x1, y0, y1 = area_
+    for i, c in enumerate(((.35, .16, .02), (.28, .1, .02), (.4, .25, .04))):
+        me = bpy.data.meshes.new('pts'); me.from_pydata([(rnd.uniform(x0, x1), rnd.uniform(y0, y1), z) for _ in range(n // 3)], [], []); _points(me, _leaf(size * .8, size, mat(c, .7)), .6, 1.3, .25)
+
+def woodstove(loc, rot=0, lit=False, flue=1.7):
+    M = Matrix.Translation(loc) @ Matrix.Rotation(R(rot), 4, 'Z'); k = mat((.022, .022, .024), .55, .5); c = mat((.55, .42, .2), .3, 1); out = []
+    def put(o, p, r=None): o.matrix_world = M @ Matrix.Translation(p) @ (r or Matrix()); out.append(o)
+    put(box((.56, .42, .5), (0, 0, 0), k, bevel=.015), (0, 0, .42)); put(box((.64, .5, .04), (0, 0, 0), k, bevel=.012), (0, 0, .69)); put(box((.6, .46, .03), (0, 0, 0), k, bevel=.01), (0, 0, .165))
+    for x in (-.24, .24):
+        for y in (-.17, .17): put(cyl(.025, .16, (0, 0, 0), k, r2=.035), (x, y, .08))
+    put(box((.42, .025, .34), (0, 0, 0), k, bevel=.01), (0, -.215, .46)); put(box((.32, .01, .22), (0, 0, 0), mat((1, .35, .08), .2, emit=2.5) if lit else mat((.012, .011, .01), .08, coat=1), bevel=.01), (0, -.229, .47)); put(box((.44, .02, .07), (0, 0, 0), k, bevel=.006), (0, -.215, .225)); put(cyl(.009, .09, (0, 0, 0), c), (.17, -.25, .46)); put(cyl(.008, .06, (0, 0, 0), c, rot=(0, 0, 0)), (0, -.235, .225), Matrix.Rotation(R(90), 4, 'Y')); put(cyl(.07, flue, (0, 0, 0), k), (0, .06, .7 + flue / 2)); put(cyl(.08, .05, (0, 0, 0), k), (0, .06, 1.25)); return out

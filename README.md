@@ -1,0 +1,33 @@
+# Casefile
+
+A detective game for tablet, computer and phone. Case 01: **The Second Glass**.
+
+Nothing on this page gives the case away. **Don’t open `src/cases/` or `docs/spoilers/` if you want to solve it yourself.**
+
+## Working on it
+
+```
+npm install
+npm run dev      # play while you work
+npm test         # the rules, the saves, and a detective who checks that the case can be solved
+npm run build    # the finished site, in dist/
+```
+
+Every push to `main` is tested and published to GitHub Pages.
+
+## How it’s put together
+
+| Folder | What’s there |
+| --- | --- |
+| `src/engine/` | The rules: time, requests, interviews, saves, scoring. Knows nothing about any one case. |
+| `src/cases/` | One folder for each case. All content, no screens. **Spoilers.** |
+| `src/ui/` | The screens. |
+| `public/art/` | Finished pictures and camera footage. |
+| `art/` | The scripts that draw them: Blender (`bpy`) for places, objects and footage, a browser for portraits. |
+| `tests/` | Automatic checks. |
+
+To add a case, write a folder like `src/cases/second-glass/`, then add it to `src/cases/index.ts`.
+
+## Credits
+
+3D models and textures: [Poly Haven](https://polyhaven.com) (CC0). Fonts: Archivo, Newsreader, Courier Prime, Kalam (SIL Open Font License). Everything else was made for this game. All people, places and events are invented.

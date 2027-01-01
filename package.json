@@ -10,6 +10,10 @@
     "test": "vitest run"
   },
   "dependencies": {
+    "@fontsource-variable/archivo": "^6.0.3",
+    "@fontsource-variable/newsreader": "^6.0.3",
+    "@fontsource/courier-prime": "^6.0.2",
+    "@fontsource/kalam": "^6.0.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
   },
