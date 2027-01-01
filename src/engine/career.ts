@@ -3,7 +3,18 @@ import type { CaseFile, State } from './types';
 export interface Closed { caseId: string; title: string; game: string; when: number; outcome: string; outcomeTitle: string; total: number; diff: string; head: string; sub: string; accused: string }
 export interface Settings { highlight: boolean; bar: boolean; sound: boolean; music: number; fx: number; text: number; calm: boolean }
 /** Who you are. Nothing here makes the work easier; it's how the city sees you. */
-export interface Detective { face: string; addr: string; from: string; ink: string; badge: string }
+export interface Detective { face: string; addr: string; from: string; ink: string; badge: string; /** missing for detectives from before there were faces to choose */ look?: Look; /** how your sergeant looks */ help?: HelpLook }
+export interface Look { sex: 'm' | 'f'; who: '1' | '2'; hair: 'a' | 'b' | 'c'; col: 'k' | 'n' | 'l'; hat: boolean; specs: boolean }
+export const HAIR: Record<Look['sex'], [Look['hair'], string][]> = { m: [['a', 'Side parting'], ['b', 'Short'], ['c', 'Untidy']], f: [['a', 'Bob'], ['b', 'Long'], ['c', 'Tied back']] };
+export const COLOUR: [Look['col'], string, string][] = [['k', 'Black', '#1f1915'], ['n', 'Brown', '#63402a'], ['l', 'Fair', '#b98f56']];
+export interface HelpLook { race: 'a' | 'b' | 'c'; hair: 'a' | 'b'; col: Look['col']; specs: boolean }
+export const RACE: [HelpLook['race'], string][] = [['a', 'Light'], ['b', 'Medium'], ['c', 'Dark']];
+export const HELPHAIR: Record<Look['sex'], [HelpLook['hair'], string][]> = { f: [['a', 'Tied back'], ['b', 'Bob']], m: [['a', 'Untidy'], ['b', 'Short']] };
+export const HELPLOOK: HelpLook = { race: 'a', hair: 'a', col: 'n', specs: false };
+/** The picture for your sergeant: public/art/p/<this>.webp */
+export const helpPic = (sex: Look['sex'], l: HelpLook) => `h_${sex}_${l.race}${l.hair}${l.col}${+l.specs}`;
+/** The picture for a look: public/art/d/<this>.webp */
+export const lookPic = (l: Look) => `d/${l.sex}${l.who}_${l.hair}${l.col}${+l.hat}${+l.specs}`;
 export interface Profile { rev: number; name: string; det?: Detective; closed: Closed[]; /** cases whose truth you asked to be told */ told?: string[]; settings: Settings; seenHelp?: boolean }
 export const FROM: [string, string, string][] = [
   ['uniform', 'Ten years in uniform', 'Uniform, was it? Good. You’ll know how to stand on a doorstep.'],
@@ -13,7 +24,7 @@ export const FROM: [string, string, string][] = [
 ];
 export const ADDR = ['Detective', '+', 'Sir', 'Ma’am'];
 export const INKS: [string, string][] = [['#22305c', 'Blue'], ['#1f1d1a', 'Black'], ['#23513c', 'Green'], ['#7a2a22', 'Red']];
-export const newDetective = (): Detective => ({ face: '', addr: 'Detective', from: 'uniform', ink: INKS[0][0], badge: String(1000 + Math.floor(Math.random() * 9000)) });
+export const newDetective = (): Detective => ({ face: '', addr: 'Detective', from: 'uniform', ink: INKS[0][0], badge: String(1000 + Math.floor(Math.random() * 9000)), look: { sex: 'f', who: '1', hair: 'a', col: 'n', hat: false, specs: false } });
 /** Cases say “Detective”; people call you what you asked to be called. */
 export function addressed(p: Profile, t: string): string {
   const a = p.det?.addr ?? 'Detective'; if (a === 'Detective') return t;
@@ -29,6 +40,7 @@ export const rank = (p: Profile) => RANKS.filter(([, n]) => standing(p) >= n).at
 export const reputation = (p: Profile) => { const w = p.closed[0]; if (!w) return 'Nobody at Halden Central knows your name yet.'; return { full: 'People stop talking when you come into the canteen, and it’s respect.', lesser: 'Solid. The prosecutors take your calls.', insufficient: 'They know you were right. They also know how it ended.', returned: 'Careful, they say. It isn’t always a compliment.', unresolved: 'They say you know when to hand a thing over.', incorrect: 'Somebody has pinned the front page to the canteen door.', wrongful: 'Everyone is very kind about it.' }[w.outcome] ?? ''; };
 export function commendations(p: Profile): string[] {
   const o: string[] = [], f = p.closed.filter((c) => c.outcome === 'full');
+  if (p.closed.some((c) => c.outcome === 'full' && c.total >= 95)) o.push('Airtight: a case nobody could argue with');
   if (f.length) o.push('Chief’s commendation: a conviction that held'); if (p.closed.some((c) => c.total >= 90)) o.push('Halden Medal: outstanding case file'); if (f.some((c) => c.diff === 'veteran')) o.push('Veteran’s bar'); return o;
 }
 export function close(p: Profile, c: CaseFile, s: State, game: string): Profile {

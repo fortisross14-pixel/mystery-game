@@ -103,5 +103,5 @@ export const opinions = [
   { cond: { any: ['mk:two_figures', 'st:bea_voice', 'st:denis_mirror'] }, text: 'She went back in. All that time we’ve been looking in the car park.' },
   { cond: ['st:vitt_confess', { not: 'st:vitt_son' }], text: 'He did it for the car, and he’s owned up. I’d take it. I know you won’t.' },
   { cond: { any: ['st:vitt_son', 'ev:shirt_exam'] }, text: 'He made me a coffee. He asked me if I took sugar.' },
-  { cond: 'ev:found', text: 'I’ve been doing this for a long time. You don’t often get to ring somebody up with that.' },
+  { cond: 'ev:found', text: 'You don’t often get to ring somebody up with that.' },
 ];

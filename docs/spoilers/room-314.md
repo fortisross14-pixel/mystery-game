@@ -1,6 +1,6 @@
 # Room 314: the whole truth
 
-**Stop here if you want to play it.** The truth behind case 03. Signature play: the timeline. The victim is the wrong person.
+**Stop here if you want to play it.** The truth behind case 04. Signature play: the timeline. The victim is the wrong person.
 
 ## Who and why
 The Alder House Hotel, the last weekend of a chess tournament. Leonard Voss, 61, the organiser, is found dead in room 314. Nearly everybody disliked him, and none of that matters: room 314 wasn't his. At 18:40 he swapped with **Ines Duarte**, 29, who leads the tournament, because her window wouldn't shut. Only the night manager's handwritten book says so.

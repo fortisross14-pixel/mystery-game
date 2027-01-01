@@ -1,4 +1,5 @@
 import type { Person } from '../../engine/types';
+import { HELPER } from '../helper';
 import { celia, dominic, graham, helene, ines, marisol, oskar, theo } from './talk';
 
 export const people: Person[] = [
@@ -13,5 +14,5 @@ export const people: Person[] = [
   { id: 'marisol', name: 'Marisol Vega', age: 44, job: 'Housekeeper, Alder House', role: 'Looks after the second and third floors', portrait: 'marisol', rel: 'Hotel staff', suspect: { any: ['ev:doorlog', 'ev:passcard', 'st:mari_card'] }, bio: [{ text: 'Six years at the hotel. Has a daughter at college, and no savings.' }, { cond: 'ev:bg_marisol', text: 'Was on the 22:11 bus.' }], ...marisol },
   { id: 'oskar', name: 'Oskar Lund', age: 58, job: 'Night manager, Alder House', role: 'Was on duty', portrait: 'oskar', rel: 'Hotel staff', bio: [{ text: 'Nineteen years of nights. Keeps his own book, and doesn’t trust the computer.' }], ...oskar },
   { id: 'helene', name: 'Helene Aubry', age: 60, job: 'Chess arbiter', role: 'In charge of the games', portrait: 'helene', rel: 'In the ballroom on Saturday', bio: [{ text: 'Has sent home two champions and a bishop.' }], ...helene },
-  { id: 'iris', name: 'Sgt. Iris Dunne', age: 57, job: 'Detective sergeant', role: 'Your assistant', portrait: 'iris', rel: '', bio: [{ text: 'Nineteen years in traffic before CID. Three years off her pension. Carries a tartan flask and does not share it.' }] },
+  HELPER,
 ];

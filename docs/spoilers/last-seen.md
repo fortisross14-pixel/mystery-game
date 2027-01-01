@@ -1,6 +1,6 @@
 # Last Seen at 9:42: the whole truth
 
-**Stop here if you want to play it.** The truth behind case 02. Signature play: recordings. A clue is in the background of one.
+**Stop here if you want to play it.** The truth behind case 03. Signature play: recordings. A clue is in the background of one.
 
 ## Who and why
 Elena Marsh, 34, had dinner at Orsino's on Thursday 1 February. On the wall is a photograph of the opening night four years ago: the owner's cream 1971 coupé by the door, both headlamps whole, dated 2 November 2019. The next night, 3 November, a car killed her father, Peter Lind, on Shore Road and drove on. The police had only ever had a piece of old ribbed headlamp glass. She photographed the picture and asked the waitress whose car it was.

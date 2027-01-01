@@ -33,10 +33,12 @@ export function Options() {
 }
 export const HELP: [string, string][] = [
   ['Time is what you spend', 'Searching, driving and interviews use up the clock, and every price is shown before you commit. Reading and thinking are free, and so is the board.'],
-  ['Put other people to work', 'The lab, the records bureau and Sgt. Dunne all work while you’re doing something else. They can only hold so much at once, so choose.'],
+  ['Put other people to work', 'The lab, the records bureau and your sergeant all work while you’re doing something else. They can only hold so much at once, so choose.'],
   ['People lie', 'It doesn’t mean they did it. Show them things. Go back when you know more.'],
   ['Watch the recordings yourself', 'Nobody will tell you what’s on them. When you see something, capture that frame: it becomes evidence.'],
-  ['Use the board', 'It won’t tell you whether you’re right. But if you put two things together that belong together, it may give you somewhere new to go.'],
-  ['Knowing isn’t proving', 'You can submit whenever you like. The prosecutor wants a name, a reason, an account of the night, and evidence for each. They’ll also want to know why it wasn’t somebody else.'],
+  ['The board is the case', 'For each suspect, put up what shows motive, means and opportunity. One thing can count against several people, and in more than one column. Important evidence counts for more, and something that proves nothing costs you a little.'],
+  ['Ask your sergeant', 'They’ll tell you roughly how strong your case against somebody looks, from what’s on the board. They won’t know whether it’s the right person. It takes ten minutes.'],
+  ['The wall is for thinking', 'Pin anything, and run string between things. If two things belong together, it may give you somewhere new to go.'],
+  ['Knowing isn’t proving', 'You can charge somebody whenever you like. Over 95%, you win. From 80, you have a good chance. From 65, a poor one. Under 65, the case fails.'],
 ];
 export function Help() { return <Desk title="How to play" cls="help"><ol className="helpl">{HELP.map(([a, b]) => <li key={a}><h2>{a}</h2><p>{b}</p></li>)}</ol></Desk>; }

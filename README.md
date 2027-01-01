@@ -1,10 +1,24 @@
 # Casefile
 
-A detective game for tablet, computer and phone. Three cases so far, each about 30 to 40 minutes:
+A detective game for tablet, computer and phone. Four cases so far:
 
+- **The Tuesday Game:** a short one (10 to 15 minutes) that shows you how everything works.
 - **The Second Glass:** a murder at home.
 - **Last Seen at 9:42:** a woman walks out of a restaurant and never reaches her car.
 - **Room 314:** a death in a hotel, on the last night of a chess tournament.
+
+The last three take about 30 to 40 minutes each.
+
+## How a case is won
+
+You make your detective, and your sergeant briefs you: three questions, one hour. Then it's up to you. Put what you find on the board, under a suspect's motive, means or opportunity. Each clue is worth something there, and some are worth far more than others. The game never shows the number while you play, but your sergeant will give you a rough range.
+
+| Strength when you charge someone | What happens |
+| --- | --- |
+| 95% or more | A conviction, with the top score |
+| 80 to 95% | A good chance, without the top score |
+| 65 to 80% | A poor chance, and a low score |
+| Under 65% | The case fails |
 
 Nothing on this page gives the case away. **Don’t open `src/cases/` or `docs/spoilers/` if you want to solve it yourself.**
 
@@ -30,8 +44,8 @@ Every push to `main` is tested and published to GitHub Pages.
 | `art/` | The scripts that draw them: Blender (`bpy`) for places, objects and footage. `faces.py` cuts up the portrait sheets made with Gemini. |
 | `tests/` | Automatic checks. |
 
-To add a case, write a folder like `src/cases/second-glass/`, then add it to `src/cases/index.ts`. It appears in the Cases list by itself. Every case starts at its scene, with three or four settings there, three to five places to unlock, eight to ten people to interview, three to five of whom can become suspects, and about 30 to 40 minutes of play. Names of pictures, portraits and recordings must be different from every other case’s (a test checks this).
+Each case’s `proof.ts` says what every clue is worth for each suspect. To add a case, write a folder like `src/cases/second-glass/`, then add it to `src/cases/index.ts`. It appears in the Cases list by itself. Every case starts at its scene, with three or four settings there, three to five places to unlock, eight to ten people to interview, three to five of whom can become suspects, and about 30 to 40 minutes of play. Names of pictures, portraits and recordings must be different from every other case’s (a test checks this).
 
 ## Credits
 
-3D models and textures: [Poly Haven](https://polyhaven.com) (CC0). Fonts: Archivo, Newsreader, Courier Prime, Kalam (SIL Open Font License). The portraits were generated with Gemini. Everything else was made for this game. All people, places and events are invented.
+3D models and textures: [Poly Haven](https://polyhaven.com) (CC0). Fonts: Archivo, Newsreader, Courier Prime, Kalam (SIL Open Font License). Most of the portraits were generated with Gemini. Everything else was made for this game. All people, places and events are invented.

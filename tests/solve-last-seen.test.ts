@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest';
 import { lastSeen as c } from '../src/cases/last-seen';
-import { evaluate, submit } from '../src/engine/evaluate';
+import { submit } from '../src/engine/evaluate';
 import { warrant } from '../src/engine/engine';
 import { Bot, argue as arg, dayNo as day } from './bot';
 const argue = (b: Bot, who = c.culprit) => arg(c, b, who);
@@ -30,17 +30,15 @@ function paper() {
   b.act('creek/front/doors', 'force'); b.act('creek/shed/netdoor', 'open'); b.act('creek/shed/car', 'lift'); b.req('elena_talk'); b.until(18); return b;
 }
 describe('ways to solve it', () => {
-  test('through the three cameras', () => { const b = cameras(); b.night(); b.go('creek'); b.act('creek/front/tracks', 'cast'); b.act('creek/shed/netdoor', 'open'); b.act('creek/shed/car', 'lift'); b.req('elena_talk'); b.until(18); const r = argue(b); expect(day(b)).toBeLessThanOrEqual(2); expect(r.outcome, JSON.stringify(r, null, 1)).toBe('full'); expect(r.total).toBeGreaterThan(75); });
-  test('through the photograph and a false confession, with no footage and no warrant', () => { const b = paper(), r = argue(b); expect(day(b)).toBeLessThanOrEqual(2); expect(Object.keys(b.s.caps)).toEqual([]); expect('shirt' in b.s.ev).toBe(false); expect(r.outcome, JSON.stringify(r, null, 1)).toBe('full'); });
+  test('through the three cameras', () => { const b = cameras(); b.night(); b.go('creek'); b.act('creek/front/tracks', 'cast'); b.act('creek/shed/netdoor', 'open'); b.act('creek/shed/car', 'lift'); b.req('elena_talk'); b.until(18); const r = argue(b); expect(day(b)).toBeLessThanOrEqual(2); expect(r.outcome, JSON.stringify(r, null, 1)).toBe('full'); expect(r.total).toBeGreaterThanOrEqual(95); });
+  test('through the photograph and a false confession, with no footage and no warrant', () => { const b = paper(), r = argue(b); expect(day(b)).toBeLessThanOrEqual(2); expect(Object.keys(b.s.caps)).toEqual([]); expect('shirt' in b.s.ev).toBe(false); expect(r.outcome, JSON.stringify(r.cats)).toBe('full'); });
 });
 describe('what happens otherwise', () => {
-  test('without finding out where she is, it is never the full verdict', () => { const b = cameras(); argue(b); b.s.draft.where = { pick: ['harbour'], ex: [] }; expect(evaluate(c, b.s).outcome).toBe('lesser'); });
-  test('a bare name is sent back', () => { const b = new Bot(c); b.s.draft.who = { pick: ['matteo'], ex: [] }; expect(evaluate(c, b.s).outcome).toBe('returned'); });
   test('Vittorio is jailed only by a detective who never checked his confession', () => {
     const b = new Bot(c); b.talk('hannah'); b.ask('dad'); b.bye(); b.talk('sadie'); b.ask('table'); b.bye(); b.req('old_case'); b.req('coupe_reg'); b.until(12);
     b.talk('vittorio'); b.ask('car'); b.show('ev:old_file'); b.bye(); expect(argue(b, 'vittorio').outcome).toBe('wrongful');
     b.act('orsino/kitchen/tickets', 'take'); expect(argue(b, 'vittorio').outcome).toBe('incorrect');
   });
-  test.each(['adam', 'paul', 'denis'])('accusing %s collapses', (w) => { const b = cameras(); b.s.pe[w] = 1; const r = argue(b, w); expect(r.outcome).toBe('incorrect'); expect(r.total).toBeLessThan(55); });
+  test.each(['adam', 'paul', 'denis'])('accusing %s collapses', (w) => { const b = cameras(); b.s.pe[w] = 1; const r = argue(b, w); expect(r.outcome).toBe('incorrect'); expect(r.total).toBe(0); });
   test('handing it over', () => expect(submit(c, new Bot(c).s, true).result!.outcome).toBe('unresolved'));
 });

@@ -18,9 +18,9 @@ export const LIMITS = {
   veteran: { lab: 2, records: 2, patience: -3, days: -1 },
 };
 
-export function newGame(c: CaseFile, o: { detective: string; diff: State['diff']; relaxed: boolean }): State {
+export function newGame(c: CaseFile, o: { detective: string; diff: State['diff']; relaxed: boolean; helper?: State['helper'] }): State {
   const s: State = {
-    v: 1, rev: 0, caseId: c.id, created: Date.now(), ...o, now: T(c.start), loc: c.startLoc, days: Math.max(2, c.days + LIMITS[o.diff].days), fatigue: 0, overtime: 0,
+    v: 1, rev: 0, caseId: c.id, created: Date.now(), ...o, now: T(c.start), loc: c.startLoc, days: Math.max(Math.min(2, c.days), c.days + LIMITS[o.diff].days), brief: [], fatigue: 0, overtime: 0,
     ev: {}, st: {}, fl: {}, pe: {}, places: {}, cctv: {}, did: {}, seen: {}, reqs: [], iv: {}, caps: {}, offset: {}, bookmarks: [], watched: {},
     board: { nodes: [], links: [], x: 0, y: 0, z: 1 }, tl: [], hyps: [], files: {}, notes: '', notes2: [], inbox: [], fired: {}, insights: {}, hints: 0, hinted: {}, spent: {}, draft: {}, tutorial: {},
   };
@@ -51,6 +51,7 @@ export function has(c: CaseFile, s: State, q?: Cond): boolean {
     case 'cctv': return v in s.cctv;
     case 'req': return s.reqs.some((r) => r.id === v);
     case 'done': return s.reqs.some((r) => r.id === v && r.done);
+    case 'put': return Object.values(s.files).some((f) => Object.values(f).some((ks) => ks.some((k) => k === v || groundsOf(s, k).includes(v))));
     case 'iv': return !!s.iv[v]?.sessions.length;
     case 'did': return v in s.did;
     case 'rap': { const m = /^(\w+)>=(-?\d+)$/.exec(v)!; return (s.iv[m[1]]?.rap ?? 0) >= +m[2]; }
@@ -91,7 +92,7 @@ export function advance(c: CaseFile, s: State, minutes: number, kind = 'other') 
     if (rt <= et) { s.now = Math.max(s.now, rt); r!.done = true; finish(c, s, idx(c).req.get(r!.id)!); }
     else {
       s.now = Math.max(s.now, et); s.fired[e!.id] = s.now;
-      if (has(c, s, e!.cond)) { apply(c, s, e!.eff, e!.from ?? 'Iris Dunne'); mail(s, e!.from ?? 'Sgt. Iris Dunne', e!.title, e!.text, e!.eff?.ev); }
+      if (has(c, s, e!.cond)) { apply(c, s, e!.eff, e!.from ?? helper(c)); mail(s, e!.from ?? helper(c), e!.title, e!.text, e!.eff?.ev); }
     }
   }
   s.now = end;
@@ -100,18 +101,20 @@ export function advance(c: CaseFile, s: State, minutes: number, kind = 'other') 
 /** Events without a time fire as soon as their condition holds. */
 export function settle(c: CaseFile, s: State) {
   for (const e of c.events) if (!e.at && !(e.id in s.fired) && has(c, s, e.cond)) {
-    s.fired[e.id] = s.now; apply(c, s, e.eff, e.from ?? 'Iris Dunne'); mail(s, e.from ?? 'Sgt. Iris Dunne', e.title, e.text, e.eff?.ev);
+    s.fired[e.id] = s.now; apply(c, s, e.eff, e.from ?? helper(c)); mail(s, e.from ?? helper(c), e.title, e.text, e.eff?.ev);
   }
-  for (const p of suspects(c, s)) if (!('sus:' + p.id in s.fired)) { s.fired['sus:' + p.id] = s.now; mail(s, 'Sgt. Iris Dunne', `A file on ${p.name}`, 'I’ve started one. It’s empty until you put something in it.'); }
+  for (const p of suspects(c, s)) if (!('sus:' + p.id in s.fired)) { s.fired['sus:' + p.id] = s.now; mail(s, helper(c), `On the board: ${p.name}`, 'There’s a place for them on the board now. It’s empty until you put something there.'); }
 }
 /** People the detective has reason to suspect, so far. */
 export const suspects = (c: CaseFile, s: State) => c.people.filter((p) => p.suspect && p.id in s.pe && has(c, s, p.suspect));
 function finish(c: CaseFile, s: State, r: Request) {
   const a = r.alt?.find((x) => has(c, s, [x.cond]));
-  const eff = a ? a.eff : r.eff; apply(c, s, eff, DEPT[r.dept]);
-  mail(s, DEPT[r.dept], r.name, a ? a.done : r.done, [...(eff?.ev ?? [])]);
+  const eff = a ? a.eff : r.eff; apply(c, s, eff, deptName(c, r.dept));
+  mail(s, deptName(c, r.dept), r.name, a ? a.done : r.done, [...(eff?.ev ?? [])]);
 }
-export const DEPT = { lab: 'Forensic laboratory', records: 'Records bureau', assistant: 'Sgt. Iris Dunne' } as const;
+/** Your helper's name in this game. */
+export const helper = (c: CaseFile) => idx(c).pe.get('iris')!.name;
+export const deptName = (c: CaseFile, d: Request['dept']) => (d === 'lab' ? 'Forensic laboratory' : d === 'records' ? 'Records bureau' : helper(c));
 
 export const dayEnd = (s: State) => (dayOf(s.now) - 1) * DAY + DAY_END;
 export const deadline = (s: State) => (s.relaxed ? Infinity : (s.days - 1) * DAY + DAY_END);

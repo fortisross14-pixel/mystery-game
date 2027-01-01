@@ -1,10 +1,10 @@
 import * as g from '../src/engine/engine';
-import { claimsFor, evaluate, optionsFor } from '../src/engine/evaluate';
+import { CATS, askBrief, evaluate, strength } from '../src/engine/evaluate';
 import type { Approach, CaseFile, State } from '../src/engine/types';
 /** A tireless detective who does everything on offer. Used to prove that everything in the case can actually be reached. */
 export class Bot {
   s: State; c: CaseFile;
-  constructor(c: CaseFile, o: Partial<{ diff: State['diff']; relaxed: boolean }> = {}) { this.c = c; this.s = g.newGame(c, { detective: 'T. Ester', diff: 'detective', relaxed: false, ...o }); }
+  constructor(c: CaseFile, o: Partial<{ diff: State['diff']; relaxed: boolean }> = {}) { this.c = c; this.s = g.newGame(c, { detective: 'T. Ester', diff: 'detective', relaxed: false, ...o }); for (const q of c.ask3) this.s = askBrief(c, this.s, q.id); }
   room(min: number) { if (g.blocked(this.s, min)) this.s = g.endDay(this.c, this.s); return !g.blocked(this.s, min); }
   go(loc: string) { if (this.s.loc !== loc) { const m = g.route(this.c, this.s.loc, loc).min; if (!this.room(m + 30)) return false; this.s = g.travel(this.c, this.s, loc); } return true; }
   act(path: string, id: string) {
@@ -49,16 +49,14 @@ export class Bot {
   }
 }
 
-/** Answer truthfully and attach the strongest exhibits actually held. */
+export const held = (b: Bot) => [...Object.keys(b.s.ev).map((e) => 'ev:' + e), ...Object.keys(b.s.st).map((e) => 'st:' + e), ...Object.keys(b.s.caps).map((e) => 'cap:' + e)];
+/** Put everything that counts where it counts, and charge them. */
 export function argue(c: CaseFile, b: Bot, accused: string) {
-  const keys = [...Object.keys(b.s.ev).map((e) => 'ev:' + e), ...Object.keys(b.s.st).map((e) => 'st:' + e), ...Object.keys(b.s.caps).map((e) => 'cap:' + e)];
-  b.s.draft.who = { pick: [accused], ex: [] };
-  for (const q of claimsFor(c, b.s, accused)) {
-    const w = (q.kind === 'person' ? q.against?.[accused] : q.support) ?? {}, v = (k: string) => Math.max(0, ...g.groundsOf(b.s, k).map((z) => w[z] ?? 0)), open = optionsFor(c, b.s, q).map((o) => o.id), seen = new Set<string>();
-    const ex = keys.filter((k) => v(k) > 0).sort((x, y) => v(y) - v(x)).filter((k) => { const gg = g.groundsOf(b.s, k).join(); if (seen.has(gg)) return false; seen.add(gg); return true; }).slice(0, q.exhibits ?? 0);
-    b.s.draft[q.id] = { pick: q.kind === 'person' ? [accused] : q.right.filter((r) => open.includes(r)), ex };
-  }
-  return evaluate(c, b.s);
+  b.s.files[accused] = Object.fromEntries(CATS.map((k) => [k, held(b).filter((x) => g.groundsOf(b.s, x).reduce((n, z) => n + (c.proof[accused]?.[k]?.[z] ?? 0), 0) > 0)]));
+  b.s.draft.who = { pick: [accused], ex: [] }; return evaluate(c, b.s);
 }
+/** The strongest case that could ever be made against somebody, if everything in the file were on the board. */
+export function ceiling(c: CaseFile, who: string) { const p = c.proof[who] ?? {}; return Math.floor(CATS.reduce((n, k) => n + Math.min(100, Object.values(p[k] ?? {}).filter((x) => x > 0).reduce((a, x) => a + x, 0)), 0) / 3); }
+export { strength };
 export const dayNo = (b: Bot) => Math.floor(b.s.now / 1440) + 1;
 

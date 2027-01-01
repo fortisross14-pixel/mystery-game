@@ -1,43 +1,5 @@
-import type { CaseFile, Claim, Outcome, Slide } from '../../engine/types';
+import type { Outcome, Slide } from '../../engine/types';
 /** SPOILERS. */
-const o = (id: string, text: string, cond?: string | string[]) => ({ id, text, cond: Array.isArray(cond) ? { any: cond } : cond });
-
-export const claims: Claim[] = [
-  { id: 'who', short: 'Who', q: 'Who killed Leonard Voss?', help: 'Attach what connects this person to his death. Different kinds of evidence count for more than several of the same kind.', kind: 'person', right: ['graham'], points: 0, exhibits: 5, enough: 7, against: {
-    graham: { 'ev:jumper_exam': 4, 'ev:jumper': 1, 'ev:card_exam': 2, 'ev:clock_exam': 2, 'mk:graham_leaves': 2, 'mk:seat_empty': 2, 'mk:graham_back': 1, 'ev:gamelog': 1, 'ev:engine': 2, 'ev:switchboard': 2, 'st:theo_empty': 2, 'st:theo_moves': 1, 'st:helene_warned': 2, 'st:mari_towels': 1, 'st:graham_slip': 1, 'st:graham_chair': 1, 'st:graham_out': 1, 'ev:stairs': 1, 'st:oskar_rang': 1, 'ev:button': 1, 'ev:ear_exam': 1, 'ev:bg_graham': 1, 'st:ines_empty': 1 },
-    marisol: { 'ev:doorlog': 4, 'ev:passcard': 3, 'st:mari_card': 2, 'ev:card_exam': 1, 'ev:clocksheet': -4, 'ev:bg_marisol': -6, 'st:mari_lost': -1, 'ev:night_book': -4 },
-    celia: { 'st:celia_slept': 1, 'ev:bg_celia': 1, 'st:celia_leaving': 1, 'ev:celia_first': 1, 'ev:switchboard': -4, 'ev:solicitor': -6, 'st:celia_notold': -1 },
-    dominic: { 'ev:accounts': 2, 'st:dom_home': 2, 'ev:prize_bank': 2, 'ev:bar_bill': 1, 'ev:copier': -5, 'st:dom_office': -1 } } },
-  { id: 'meant', short: 'Room 314', q: 'Who did the killer expect to find in room 314?', kind: 'one', points: 4, right: ['empty'], exhibits: 2, enough: 4, options: [
-    o('voss', 'Leonard Voss'), o('ines', 'Ines Duarte, asleep', ['pe:ines']), o('empty', 'Nobody. It was Ines Duarte’s room, and she was downstairs playing', ['pe:ines']), o('celia', 'Celia Voss')],
-    support: { 'ev:night_book': 2, 'ev:roomlist': 2, 'ev:slip': 2, 'ev:switchboard': 1, 'ev:thanks_note': 1, 'ev:sleeve': 1, 'st:ines_swap': 2, 'st:oskar_swap': 2, 'st:oskar_rang': 2, 'st:graham_slip': 2, 'ev:dent': 1, 'ev:roomcard': 1, 'ev:gamelog': 1, 'st:celia_notold': 1 } },
-  { id: 'motive', short: 'Why', q: 'What did the killer go there for?', kind: 'one', points: 4, right: ['cheat'], exhibits: 2, enough: 4, options: [
-    o('money', 'To settle the missing prize money', ['ev:accounts', 'pe:dominic']), o('cheat', 'To take the proof that Theo Rusk was cheating', ['ev:tablet', 'st:ines_knew', 'st:helene_told', 'st:theo_moves']), o('steal', 'To steal whatever was there'), o('marriage', 'To end a marriage')],
-    support: { 'ev:tablet': 3, 'st:ines_knew': 2, 'st:helene_told': 2, 'st:helene_warned': 2, 'st:theo_moves': 2, 'ev:ear_exam': 2, 'ev:earpiece': 1, 'ev:button': 1, 'ev:engine': 1, 'ev:bg_graham': 1, 'ev:rating': 1, 'ev:gamelog': 1 } },
-  { id: 'when', short: 'When', q: 'When did Leonard Voss die?', kind: 'one', points: 4, right: ['2253'], exhibits: 2, enough: 4, options: [
-    o('2214', 'At about 22:14, as soon as he went up'), o('2253', 'At about 22:53'), o('2340', 'At about 23:40, when somebody was heard coming in'), o('late', 'After midnight')],
-    support: { 'ev:bedclock': 2, 'ev:doorlog': 3, 'ev:clock_exam': 2, 'ev:autopsy': 1 } },
-  { id: 'access', short: 'The door', q: 'How did the killer get in?', kind: 'one', points: 4, right: ['taken'], exhibits: 2, enough: 4, options: [
-    o('let', 'Leonard Voss let them in'), o('own', 'With their own card'), o('taken', 'With a pass card taken from the linen trolley', ['ev:doorlog', 'ev:passcard', 'st:mari_lost']), o('window', 'By the window')],
-    support: { 'ev:doorlog': 2, 'ev:passcard': 2, 'ev:card_exam': 2, 'st:mari_lost': 2, 'st:mari_towels': 2, 'ev:clocksheet': 2, 'ev:bg_marisol': 1, 'ev:chute_smear': 1 } },
-  { id: 'film', short: 'The film', q: 'The broadcast shows Graham Rusk in his chair at 22:51. What do you make of that?', kind: 'one', points: 4, right: ['late'], exhibits: 2, enough: 4, options: [
-    o('clears', 'It clears him. He was in the ballroom.'), o('late', 'The broadcast is fifteen minutes late. At 22:51 his chair was empty.'), o('other', 'It’s somebody else in his chair'), o('cut', 'The recording has been edited')],
-    support: { 'ev:poster': 2, 'st:helene_delay': 2, 'ev:federation': 2, 'mk:graham_leaves': 2, 'mk:seat_empty': 2, 'mk:graham_seat': 1, 'mk:graham_back': 1, 'st:theo_empty': 1, 'ev:gamelog': 1, 'st:ines_empty': 1 } },
-  { id: 'x_marisol', about: 'marisol', q: 'Why not Marisol Vega?', kind: 'rebut', points: 0, right: [], exhibits: 2, enough: 3, support: { 'ev:clocksheet': 3, 'ev:bg_marisol': 3, 'ev:night_book': 2, 'st:mari_lost': 1, 'ev:jumper_exam': 1 } },
-  { id: 'x_celia', about: 'celia', q: 'Why not Celia Voss?', kind: 'rebut', points: 0, right: [], exhibits: 2, enough: 3, support: { 'ev:solicitor': 3, 'ev:switchboard': 2, 'st:celia_leaving': 1, 'st:celia_notold': 1, 'st:celia_heard': 1 } },
-  { id: 'x_dominic', about: 'dominic', q: 'Why not Dominic Fane?', kind: 'rebut', points: 0, right: [], exhibits: 2, enough: 3, support: { 'ev:copier': 3, 'st:dom_office': 1, 'st:oskar_fane': 2 } },
-  { id: 'x_graham', about: 'graham', q: 'Why not Graham Rusk?', kind: 'rebut', points: 0, right: [], exhibits: 2, enough: 3, support: {} },
-];
-
-export const judge: CaseFile['judge'] = ({ accused, score, support, strength, factual, has }) => {
-  if (accused === 'marisol') return support('who') >= .6 && !has({ any: ['ev:clocksheet', 'ev:bg_marisol', 'ev:night_book'] }) ? 'wrongful' : 'incorrect';
-  if (accused !== 'graham') return 'incorrect';
-  const who = support('who');
-  if (who < .3) return 'returned';
-  if (who < .55 || strength < .42) return 'insufficient';
-  return score('motive') === 1 && score('film') === 1 && support('x_marisol') >= .6 && strength >= .65 && factual >= .6 ? 'full' : 'lesser';
-};
-
 export const outcomes: Outcome[] = [
   { id: 'full', title: 'Convicted of murder', head: 'FATHER GUILTY OF HOTEL MURDER', sub: 'Jury out for under two hours in Alder House trial', text: 'The prosecutor played the broadcast with the ballroom clock beside it, and nobody in court said anything for some time. Graham Rusk was sentenced to life. He asked whether his son had eaten.' },
   { id: 'lesser', title: 'Convicted of manslaughter', head: 'RUSK CLEARED OF MURDER', sub: 'Eleven years for manslaughter', text: 'The jury believed that he was in that room. They were less sure why, or how he could have been in two places, and the defence made the most of it. He’ll serve about seven years.' },
@@ -90,5 +52,4 @@ export const missed = [
 
 export const briefing: Slide[] = [
   { img: 'alder_ext', cap: 'Ashgrove Road, Sunday 14 April, 08:40', text: 'Alder House Hotel. Sixty guests, a chess tournament, and a man who didn’t come down to breakfast.' },
-  { img: 'alder_corridor', cap: 'Third floor', text: '“Morning, Detective. Leonard Voss. He ran the whole weekend. Somebody hit him with his own alarm clock. The door was locked, and nobody’s left the building. We can hold them until tomorrow evening. I’ve met the guests, and I’d like it to be sooner.”' },
 ];

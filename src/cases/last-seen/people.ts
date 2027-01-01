@@ -1,4 +1,5 @@
 import type { Person } from '../../engine/types';
+import { HELPER } from '../helper';
 import { matteo, vittorio, hannah } from './talk-main';
 import { adam, paul, sadie, denis, bea, parata, tull } from './talk-others';
 
@@ -17,5 +18,5 @@ export const people: Person[] = [
   { id: 'bea', name: 'Beatrice Sorley', age: 52, job: 'Night nurse, Halden General', role: 'Was at the bus stop', portrait: 'sylvia', rel: 'Witness', bio: [{ text: 'Waits for the 21:50 bus, five nights a week.' }], ...bea },
   { id: 'parata', name: 'Sgt. Ana Parata', age: 48, job: 'Collision investigation', role: 'Led the 2019 inquiry', portrait: 'aroha', rel: 'Police', bio: [{ text: 'Twelve years in collisions. Keeps one unsolved file on her desk.' }], ...parata },
   { id: 'tull', name: 'Winifred Tull', age: 72, job: 'Retired, counts birds', addr: 'Creek Cottage, Saltern Creek', role: 'Lives by the creek', portrait: 'margaret', rel: 'Witness', bio: [{ text: 'Has lived across from the Orsi boathouse for forty years.' }], ...tull },
-  { id: 'iris', name: 'Sgt. Iris Dunne', age: 57, job: 'Detective sergeant', role: 'Your assistant', portrait: 'iris', rel: '', bio: [{ text: 'Nineteen years in traffic before CID. Three years off her pension. Carries a tartan flask and does not share it.' }] },
+  HELPER,
 ];

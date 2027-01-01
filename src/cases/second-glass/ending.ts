@@ -1,42 +1,5 @@
-import type { CaseFile, Claim, Outcome, Slide } from '../../engine/types';
+import type { Outcome, Slide } from '../../engine/types';
 /** SPOILERS. */
-const o = (id: string, text: string, cond?: string | string[]) => ({ id, text, cond: Array.isArray(cond) ? { any: cond } : cond });
-
-export const claims: Claim[] = [
-  { id: 'who', short: 'Who', q: 'Who killed Daniel Mercer?', help: 'Attach what connects this person to that room. Different kinds of evidence count for more than several of the same kind.', kind: 'person', right: ['jo'], points: 0, exhibits: 5, enough: 7, against: {
-    jo: { 'ev:jo_dna': 4, 'ev:gloves_dna': 2, 'ev:shoes_dna': 4, 'ev:box_file': 2, 'ev:bank_calder': 2, 'ev:signature_report': 1, 'mk:height': 3, 'mk:counter': 1, 'mk:coat_figure': 1, 'st:dev_tall': 2, 'st:claire_seat': 2, 'st:claire_drive': 2, 'ev:coat_exam': 1, 'ev:volvo_exam': 2, 'ev:tray_photo': 1, 'ev:phone_exam': 2, 'ev:phone_records': 1, 'mk:bridge_stop': 1, 'st:jo_crystal': 1, 'st:claire_noglass': 1, 'st:colin_parked': 2, 'st:jo_mortgage': 2, 'ev:bg_jo': 1, 'ev:notebook': 2, 'ev:museum_call': 1, 'ev:glassB_exam': 1, 'ev:crystal_set': 1, 'mk:volvo_fuel': 1, 'mk:volvo_bridge': 1, 'ev:laptop_exam': 2 },
-    claire: { 'ev:volvo_exam': 2, 'ev:coat_exam': 2, 'ev:coat': 1, 'ev:gloves': 2, 'ev:gloves_dna': 2, 'ev:insurance': 2, 'mk:volvo_arrive': 2, 'mk:coat_figure': 1, 'mk:plate': 1, 'mk:volvo_bridge': 1, 'st:agnes_car': 2, 'st:agnes_coat': 1, 'st:jo_claire_drove': 3, 'st:claire_declined': 1, 'ev:phone_records': 1, 'ev:entry_note': 1 },
-    marcus: { 'ev:bottle_prints': 1, 'ev:wine_sale': 1, 'ev:survey_invoices': 2, 'ev:supplier_form': 2, 'mk:marcus_visit': 2, 'st:marcus_home': 1, 'st:marcus_row': 1, 'ev:hale_call': 1, 'ev:brandt_letter': 1, 'st:nina_heard': 1, 'ev:bar_tab': -3 },
-    tom: { 'ev:loan_note': 2, 'st:tom_home': 1, 'st:tom_debt': 1, 'ev:bg_tom': 1, 'ev:casino_log': -6 } } },
-  { id: 'motive', short: 'Why', q: 'Why?', kind: 'one', points: 4, right: ['theft'], exhibits: 2, enough: 4, options: [
-    o('theft', 'To hide money stolen from the firm through Calder Survey Services', ['ev:survey_invoices', 'ev:calder_register', 'ev:bank_calder', 'st:nina_survey']), o('insurance', 'For the house and the life insurance'), o('affair', 'Jealousy, or an affair'), o('sale', 'To control the sale of the firm', ['ev:brandt_letter', 'st:marcus_sale']), o('debt', 'To escape a debt to Daniel'), o('leaving', 'To be free to leave the country', ['st:claire_job', 'ev:museum_call'])],
-    support: { 'ev:bank_calder': 3, 'ev:box_file': 3, 'ev:calder_register': 2, 'ev:survey_invoices': 1, 'ev:laptop_exam': 2, 'ev:signature_report': 1, 'ev:notebook': 2, 'st:jo_mortgage': 3, 'st:nina_survey': 1, 'ev:bg_jo': 1, 'st:claire_mum': 1, 'ev:supplier_form': 1, 'ev:phone_exam': 2 } },
-  { id: 'when', short: 'When', q: 'When was he killed?', kind: 'one', points: 3, right: ['c'], part: { d: .5 }, exhibits: 2, enough: 3, options: [
-    o('a', 'Before 21:30, while his visitor with the wine was there'), o('b', 'Between 21:30 and 22:20'), o('c', 'Between 22:36 and 23:08'), o('d', 'Between 23:09 and 23:30')],
-    support: { 'ev:phone_records': 2, 'st:claire_declined': 2, 'ev:autopsy': 2, 'mk:volvo_arrive': 1, 'mk:volvo_leave': 1, 'mk:patrol': 1, 'ev:laptop_exam': 1, 'ev:phone_exam': 1, 'st:agnes_car': 1, 'mk:volvo_bridge': 1, 'mk:plate': 1, 'ev:volvo_exam': 2 } },
-  { id: 'access', short: 'Getting there', q: 'How did the killer get to the house, and into it?', kind: 'one', points: 4, right: ['volvo'], part: { let: .3 }, exhibits: 2, enough: 3, options: [
-    o('volvo', 'In Claire’s car, with Claire’s key'), o('let', 'In Claire’s car. Daniel opened the door.'), o('green', 'In a green hatchback. Daniel opened the door.'), o('ev', 'In Joanna’s blue hatchback, with a key of her own', 'loc:pryce'), o('foot', 'On foot, through the back garden')],
-    support: { 'mk:plate': 2, 'mk:volvo_bridge': 1, 'mk:volvo_arrive': 1, 'mk:volvo_leave': 1, 'mk:volvo_fuel': 1, 'ev:volvo_exam': 2, 'st:agnes_car': 1, 'st:colin_parked': 1, 'st:claire_drive': 1, 'st:claire_seat': 1, 'st:claire_coat': 2, 'mk:coat_figure': 1, 'ev:entry_note': 1, 'ev:coat_exam': 1, 'ev:gloves_dna': 1 } },
-  { id: 'weapon', short: 'The weapon', q: 'What was he killed with, and where did it go?', kind: 'one', points: 2, right: ['whale'], part: { whale0: .5 }, exhibits: 2, enough: 3, options: [
-    o('whale', 'The Halden Prize, a bronze whale. It was thrown off Wick Bridge.', ['mk:bridge_stop', 'ev:award']), o('whale0', 'The bronze whale from his own shelf. I don’t know where it is now.', ['ev:award_photo', 'ev:shelf_mark', 'fl:weapon_known']), o('bottle', 'The wine bottle'), o('poker', 'A poker from the fireplace'), o('tool', 'A tool brought by the killer')],
-    support: { 'ev:award': 3, 'ev:shelf_mark': 1, 'ev:award_photo': 1, 'mk:bridge_stop': 2, 'ev:autopsy': 1 } },
-  { id: 'glass', short: 'The second glass', q: 'What does the second glass mean?', kind: 'one', points: 4, right: ['staged'], exhibits: 2, enough: 3, options: [
-    o('guest', 'The killer drank with Daniel before the attack'), o('staged', 'Nobody drank from it. It was put there afterwards to suggest a guest.'), o('marcus', 'It was Marcus Hale’s, left over from his visit', ['ev:bottle_prints', 'st:marcus_visit', 'ev:wine_sale']), o('clairegl', 'Daniel poured it for Claire, expecting her home')],
-    support: { 'ev:glassB_exam': 2, 'ev:crystal_set': 1, 'st:claire_crystal': 1, 'ev:bottle_prints': 1, 'st:marcus_visit': 1, 'st:jo_crystal': 1, 'st:claire_noglass': 1, 'ev:tray_photo': 2 } },
-  { id: 'x_claire', about: 'claire', q: 'Why not Claire Mercer?', kind: 'rebut', points: 0, right: [], exhibits: 2, enough: 3, support: { 'ev:museum_call': 3, 'mk:height': 2, 'st:dev_tall': 1, 'st:claire_seat': 1, 'ev:bg_claire': 1, 'ev:shoes_dna': 2, 'ev:jo_dna': 2, 'st:claire_job': 1 } },
-  { id: 'x_marcus', about: 'marcus', q: 'Why not Marcus Hale?', kind: 'rebut', points: 0, right: [], exhibits: 2, enough: 3, support: { 'ev:bar_tab': 2, 'st:leo_marcus': 2, 'mk:marcus_leaves': 2, 'ev:signature_report': 1, 'st:agnes_green': 1, 'ev:laptop_exam': 1, 'ev:phone_records': 1, 'ev:notebook': 1 } },
-  { id: 'x_jo', about: 'jo', q: 'Why not Joanna Pryce?', kind: 'rebut', points: 0, right: [], exhibits: 2, enough: 3, support: {} },
-];
-
-export const judge: CaseFile['judge'] = ({ accused, score, support, strength, factual, has }) => {
-  if (accused === 'claire') return support('who') >= .6 && !has('ev:museum_call') ? 'wrongful' : 'incorrect';
-  if (accused !== 'jo') return 'incorrect';
-  const who = support('who');
-  if (who < .3) return 'returned';
-  if (who < .55 || strength < .42) return 'insufficient';
-  return score('motive') === 1 && support('x_claire') >= .6 && strength >= .65 && factual >= .6 ? 'full' : 'lesser';
-};
-
 export const outcomes: Outcome[] = [
   { id: 'full', title: 'Convicted of murder', head: 'SISTER‑IN‑LAW GUILTY OF ARCHITECT’S MURDER', sub: 'Jury out for less than three hours', text: 'The defence had a theory for the car, a theory for the coat and a theory for the money. They had nothing that covered all three. Joanna Pryce was sentenced to twenty-two years.' },
   { id: 'lesser', title: 'Convicted of manslaughter', head: 'MERCER: JURY REJECTS MURDER CHARGE', sub: 'Eleven years for bookkeeper', text: 'The jury believed that Joanna Pryce was in that room. They weren’t sure enough of the rest: why she went, or what she did afterwards and meant by it. Eleven years. Claire Mercer left before the sentence was read.' },
@@ -86,5 +49,4 @@ export const missed = [
 
 export const briefing: Slide[] = [
   { img: 'mercer_ext', cap: 'Ashgrove Lane, Tuesday 14 November, 08:10', text: 'A quiet lane on the edge of Halden. A woman came home from a night at her sister’s and found her husband on the living-room floor.' },
-  { img: 'mercer_living', cap: '14 Ashgrove Lane', text: '“Morning, Detective. Iris Dunne, I’m your sergeant. Daniel Mercer, 42, architect. Head injuries. Nothing’s been forced. His phone’s missing. There’s wine on the table, and two glasses. We’ve got until tomorrow evening.”' },
 ];

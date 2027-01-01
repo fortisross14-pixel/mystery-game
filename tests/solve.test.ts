@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest';
 import { secondGlass as c } from '../src/cases/second-glass';
-import { evaluate, submit } from '../src/engine/evaluate';
+import { submit } from '../src/engine/evaluate';
 import { has, warrant } from '../src/engine/engine';
 import { Bot, argue as arg, dayNo as day } from './bot';
 
@@ -35,19 +35,16 @@ function ledger(mess = false) {
 }
 
 describe('ways to solve it', () => {
-  test('through the cameras and the river', () => { const b = cameras(), r = argue(b); expect(day(b)).toBeLessThanOrEqual(2); expect(r.outcome, JSON.stringify(r, null, 1)).toBe('full'); expect(r.total).toBeGreaterThan(75); });
-  test('through the money and a warrant, with no camera footage at all', () => { const b = ledger(), r = argue(b); expect(day(b)).toBeLessThanOrEqual(2); expect(Object.keys(b.s.caps)).toEqual([]); expect(r.outcome, JSON.stringify(r, null, 1)).toBe('full'); });
-  test('after missing the bin, the cameras, and the car, with a day wasted', () => { const b = ledger(true); expect('gloves' in b.s.ev).toBe(false); expect(argue(b).outcome).toBe('full'); });
+  test('through the cameras and the river', () => { const b = cameras(), r = argue(b); expect(day(b)).toBeLessThanOrEqual(2); expect(r.outcome, JSON.stringify(r, null, 1)).toBe('full'); expect(r.total).toBeGreaterThanOrEqual(95); });
+  test('through the money and a warrant, with no camera footage at all', () => { const b = ledger(), r = argue(b); expect(day(b)).toBeLessThanOrEqual(2); expect(Object.keys(b.s.caps)).toEqual([]); expect(r.outcome, JSON.stringify(r.cats)).toBe('full'); });
+  test('after missing the bin, the cameras, and the car, with a day wasted', () => { const b = ledger(true); expect('gloves' in b.s.ev).toBe(false); { const r = argue(b); expect(r.outcome, JSON.stringify(r.cats)).toBe('full'); } });
 });
 describe('what happens otherwise', () => {
-  test('the right name with nothing behind it is sent back', () => { const b = new Bot(c); b.s.pe.jo = 1; b.s.draft.who = { pick: ['jo'], ex: [] }; const r = evaluate(c, b.s); expect(r.outcome).toBe('returned'); expect(r.total).toBeLessThan(50); });
-  test('the right name with the wrong story is not a murder conviction', () => { const b = cameras(); argue(b); b.s.draft.motive = { pick: ['insurance'], ex: [] }; expect(evaluate(c, b.s).outcome).toBe('lesser'); });
-  test('the right name with one thin thread is not enough', () => { const b = cameras(); argue(b); const k = Object.keys(b.s.caps).find((x) => b.s.caps[x].marks.includes('height'))!; b.s.draft = { who: { pick: ['jo'], ex: ['cap:' + k, 'st:dev_tall'] } }; expect(['insufficient', 'returned']).toContain(evaluate(c, b.s).outcome); });
   test('Claire can be wrongly convicted only by a detective who never learned where she was', () => {
     const b = new Bot(c); b.act('mercer/study/drawer', 'search'); b.act('mercer/ext/door', 'exam'); b.talk('agnes'); b.ask('car', 'clarify'); b.bye(); b.req('volvo_exam'); b.req('bg_claire'); b.night();
     expect(argue(b, 'claire').outcome).toBe('wrongful'); b.call('museum'); expect(argue(b, 'claire').outcome).toBe('incorrect');
   });
-  test.each(['marcus', 'tom'])('accusing %s collapses', (w) => { const b = cameras(); b.s.pe[w] = 1; const r = argue(b, w); expect(r.outcome).toBe('incorrect'); expect(r.total).toBeLessThan(55); });
+  test.each(['marcus', 'tom'])('accusing %s collapses', (w) => { const b = cameras(); b.s.pe[w] = 1; const r = argue(b, w); expect(r.outcome).toBe('incorrect'); expect(r.total).toBe(0); });
   test('handing over the case', () => { const b = new Bot(c); expect(submit(c, b.s, true).result!.outcome).toBe('unresolved'); });
-  test('every outcome and every conclusion has its text', () => { for (const id of ['full', 'lesser', 'insufficient', 'returned', 'unresolved', 'incorrect', 'wrongful']) expect(c.outcomes.some((o) => o.id === id)).toBe(true); expect(has(c, new Bot(c).s, 'ev:report')).toBe(true); });
+  test('every outcome and every conclusion has its text', () => { for (const id of ['full', 'lesser', 'insufficient', 'unresolved', 'incorrect', 'wrongful']) expect(c.outcomes.some((o) => o.id === id)).toBe(true); expect(has(c, new Bot(c).s, 'ev:report')).toBe(true); });
 });

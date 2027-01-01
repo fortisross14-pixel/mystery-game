@@ -1,4 +1,5 @@
 import type { Person } from '../../engine/types';
+import { HELPER } from '../helper';
 import { claire, marcus, jo } from './talk-main';
 import { tom, nina, agnes, dev, colin, leo } from './talk-others';
 
@@ -40,6 +41,6 @@ export const people: Person[] = [
   { id: 'dev', name: 'Dev Anand', age: 24, job: 'Night cashier, Fenner’s Garage', role: 'Witness', portrait: 'dev', rel: '', bio: [{ text: 'Works two till midnight, Monday to Thursday. Studying pharmacy.' }], ...dev },
   { id: 'colin', name: 'Colin Bassett', age: 68, job: 'Retired signalman', addr: '5 Mill Lane, Wick Hollow', role: 'Joanna Pryce’s neighbour', portrait: 'colin', rel: '', bio: [{ text: 'Lives next door to Joanna Pryce. Notices vehicles; thirty years of habit.' }], ...colin },
   { id: 'leo', name: 'Leo Marchetti', age: 33, job: 'Bar manager, The Lantern', role: 'Witness', portrait: 'leo', rel: 'Served Daniel now and then', bio: [{ text: 'Runs the bar most evenings.' }], ...leo },
-  { id: 'iris', name: 'Sgt. Iris Dunne', age: 57, job: 'Detective sergeant', role: 'Your assistant', portrait: 'iris', rel: '', bio: [{ text: 'Nineteen years in traffic before CID. Three years off her pension. Carries a tartan flask and does not share it.' }] },
+  HELPER,
   { id: 'cho', name: 'Dr. Helen Cho', age: 49, job: 'Medical examiner', role: 'Forensics', portrait: 'cho', rel: '', bio: [{ text: 'Precise, unhurried, allergic to speculation.' }] },
 ];

@@ -2,7 +2,7 @@
 
 /** Condition: a token, all-of (array), any-of or not.
  *  Tokens: ev:id evidence · st:id statement · fl:id flag · pe:id person · loc:id place · mk:id captured footage mark
- *          done:id finished request · req:id requested · cctv:id recording held · rap:person>=n · t>=D2 09:30 · t<D3 06:00 · iv:person interviewed · ins:id deduction */
+ *          done:id finished request · req:id requested · cctv:id recording held · rap:person>=n · t>=D2 09:30 · t<D3 06:00 · iv:person interviewed · put:key on the board · briefed · ins:id deduction */
 export type Cond = string | Cond[] | { any: Cond[] } | { not: Cond } | { atLeast: number; of: Cond[] };
 
 export interface Effect {
@@ -83,15 +83,12 @@ export interface Insight { id: string; link: string[][]; text: string; eff: Effe
 
 export interface Warrant { who: string; grounds: Record<string, number>; need: number; loc?: string; granted: string; refused: string; eff?: Effect }
 
-// --- submission
-export interface Choice { id: string; text: string; cond?: Cond }
-export interface Claim {
-  id: string; q: string; /** two or three words for the list */ short?: string; help?: string; kind: 'person' | 'one' | 'many' | 'order' | 'rebut'; options?: Choice[];
-  right: string[]; points: number; part?: Record<string, number>;
-  exhibits?: number; support?: Record<string, number>; enough?: number;
-  /** rebut: which other suspect this claim is about */ about?: string;
-  /** person claim: what would persuade a court about each person, right or wrong */ against?: Record<string, Record<string, number>>;
-}
+// --- the board
+export type Cat = 'motive' | 'means' | 'opportunity';
+/** What each clue is worth against each suspect, in points out of 100 for the column. Something that clears them is negative. */
+export type Proof = Record<string, Partial<Record<Cat, Record<string, number>>>>;
+/** One step of the first case's lesson: shown until it's done. */
+export interface Coach { id: string; cond?: Cond; until: Cond; text: string; go?: [string, string?]; say?: string }
 export interface Outcome { id: string; title: string; text: string; head: string; sub: string }
 export interface Slide { img: string; text: string; cap?: string; clip?: [string, string]; quote?: [string, string] }
 
@@ -105,8 +102,8 @@ export interface CaseFile {
   evidence: Evidence[]; statements: Statement[]; requests: Request[]; calls: Call[]; footage: Footage[];
   events: GameEvent[]; leads: Lead[]; hints: Hint[]; insights: Insight[]; warrants: Warrant[];
   opinions: { cond: Cond; text: string }[];
-  claims: Claim[]; culprit: string;
-  judge: (x: { accused: string; score: (claim: string) => number; support: (claim: string) => number; strength: number; factual: number; has: (c: Cond) => boolean }) => string;
+  proof: Proof; culprit: string; /** an innocent person who can be convicted by somebody who never found out otherwise */ wrongful?: { who: string; unless: Cond }[];
+  /** the three questions for your helper, before anything else */ ask3: { id: string; q: string; a: string[] }[]; coach?: Coach[];
   outcomes: Outcome[]; resolution: Slide[]; epilogue: { who: string; text: string }[];
   missed: { key: string; text: string }[];
 }
@@ -141,10 +138,12 @@ export interface State {
   extended?: boolean; focus?: string; spent: Record<string, number>;
   draft: Record<string, { pick: string[]; ex: Key[] }>; result?: Result;
   tutorial: Record<string, number>;
+  /** questions asked in the first hour; missing in games from before there was one */ brief?: string[];
+  /** who your helper is */ helper?: 'iris' | 'evan'; /** what they last said about the case */ view?: { who: string; at: number; text: string[] }; /** columns they've called locked */ locks?: Record<string, Cat[]>;
 }
 export interface Result {
   accused: string; outcome: string; total: number; strength: number;
   parts: { name: string; got: number; of: number; why: string }[];
   claims: { id: string; q: string; yours: string; right: boolean; partial: number; support: number }[];
-  at: number;
+  at: number; cats?: Record<Cat, number>;
 }
