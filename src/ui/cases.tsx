@@ -10,7 +10,7 @@ import { Btn, cx } from './bits';
 import { Card, RecordBody } from './desk';
 
 type SetP = (f: (p: Profile) => Profile) => void;
-const DIFF: [State['diff'], string, string][] = [['story', 'Story Detective', 'Two more days, a bigger lab, and things you can look at are outlined.'], ['detective', 'Detective', 'The lab takes two jobs at a time. This is how it was meant to be played.'], ['veteran', 'Veteran', 'A day less, fewer hands, and people with less patience.']];
+const DIFF: [State['diff'], string, string][] = [['story', 'Story Detective', 'One more day, a bigger lab, and things you can look at are outlined.'], ['detective', 'Detective', 'The lab takes two jobs at a time. This is how it was meant to be played.'], ['veteran', 'Veteran', 'Fewer hands, people with less patience, and a day less on long cases.']];
 const many = (n: number, w: string) => `${n} ${w}${n === 1 ? '' : 's'}`;
 const WORD: Record<Shelf['state'], (x: Shelf) => string> = {
   new: () => 'Open', ready: (x) => `Cold case. ${many(x.tries, 'attempt')} so far. You can reopen it now.`, cold: (x) => `Cold case. Opens again after ${many(x.left, 'attempt')} at other cases.`,

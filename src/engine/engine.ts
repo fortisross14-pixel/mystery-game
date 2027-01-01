@@ -13,14 +13,14 @@ function build(c: CaseFile) {
 export const idx = (c: CaseFile) => { let i = memo.get(c); if (!i) memo.set(c, (i = build(c))); return i; };
 
 export const LIMITS = {
-  story: { lab: 3, records: 4, patience: 6, days: 2 },
+  story: { lab: 3, records: 4, patience: 6, days: 1 },
   detective: { lab: 2, records: 3, patience: 0, days: 0 },
   veteran: { lab: 2, records: 2, patience: -3, days: -1 },
 };
 
 export function newGame(c: CaseFile, o: { detective: string; diff: State['diff']; relaxed: boolean }): State {
   const s: State = {
-    v: 1, rev: 0, caseId: c.id, created: Date.now(), ...o, now: T(c.start), loc: c.startLoc, days: c.days + LIMITS[o.diff].days, fatigue: 0, overtime: 0,
+    v: 1, rev: 0, caseId: c.id, created: Date.now(), ...o, now: T(c.start), loc: c.startLoc, days: Math.max(2, c.days + LIMITS[o.diff].days), fatigue: 0, overtime: 0,
     ev: {}, st: {}, fl: {}, pe: {}, places: {}, cctv: {}, did: {}, seen: {}, reqs: [], iv: {}, caps: {}, offset: {}, bookmarks: [], watched: {},
     board: { nodes: [], links: [], x: 0, y: 0, z: 1 }, tl: [], hyps: [], files: {}, notes: '', notes2: [], inbox: [], fired: {}, insights: {}, hints: 0, hinted: {}, spent: {}, draft: {}, tutorial: {},
   };
@@ -102,7 +102,10 @@ export function settle(c: CaseFile, s: State) {
   for (const e of c.events) if (!e.at && !(e.id in s.fired) && has(c, s, e.cond)) {
     s.fired[e.id] = s.now; apply(c, s, e.eff, e.from ?? 'Iris Dunne'); mail(s, e.from ?? 'Sgt. Iris Dunne', e.title, e.text, e.eff?.ev);
   }
+  for (const p of suspects(c, s)) if (!('sus:' + p.id in s.fired)) { s.fired['sus:' + p.id] = s.now; mail(s, 'Sgt. Iris Dunne', `A file on ${p.name}`, 'I’ve started one. It’s empty until you put something in it.'); }
 }
+/** People the detective has reason to suspect, so far. */
+export const suspects = (c: CaseFile, s: State) => c.people.filter((p) => p.suspect && p.id in s.pe && has(c, s, p.suspect));
 function finish(c: CaseFile, s: State, r: Request) {
   const a = r.alt?.find((x) => has(c, s, [x.cond]));
   const eff = a ? a.eff : r.eff; apply(c, s, eff, DEPT[r.dept]);

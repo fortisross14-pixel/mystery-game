@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import type { Approach, Line, Person } from '../engine/types';
-import { APPROACH, approach, ask, endInterview, has, ivCost, route, show, startInterview, topicsOf, travel, whereIs } from '../engine/engine';
+import { APPROACH, approach, ask, endInterview, has, ivCost, route, show, startInterview, suspects, topicsOf, travel, whereIs } from '../engine/engine';
 import { clock, stamp } from '../engine/time';
 import { art } from './art';
 import { Btn, Cost, Desk, Face, Icon, cx, spotOn } from './bits';
@@ -9,9 +9,9 @@ import { useGame } from './store';
 import { ambience, play } from './sound';
 
 export function People() {
-  const { c, s, nav, go } = useGame(), known = c.people.filter((p) => p.id in s.pe).sort((a, b) => s.pe[a.id] - s.pe[b.id]), id = nav.a && nav.a in s.pe ? nav.a : undefined; useEffect(() => ambience('office'), []);
+  const { c, s, nav, go } = useGame(), known = c.people.filter((p) => p.id in s.pe).sort((a, b) => s.pe[a.id] - s.pe[b.id]), id = nav.a && nav.a in s.pe ? nav.a : undefined, sus = new Set(suspects(c, s).map((p) => p.id)); useEffect(() => ambience('office'), []);
   return <Desk title="People" sub={`${known.length} names so far`} cls="peopledesk">
-    <div className={cx('faces', id && 'narrow')}>{known.map((p) => { const w = whereIs(c, s, p); return <button key={p.id} className={cx('mug', id === p.id && 'on')} onClick={() => go('people', p.id)}><Face id={p.portrait} /><b>{p.name}</b><small>{p.rel}</small>{p.topics && w?.loc === s.loc && <em>Here now</em>}</button>; })}</div>
+    <div className={cx('faces', id && 'narrow')}>{known.map((p) => { const w = whereIs(c, s, p); return <button key={p.id} className={cx('mug', id === p.id && 'on')} onClick={() => go('people', p.id)}><Face id={p.portrait} /><b>{p.name}</b><small>{p.rel}</small>{sus.has(p.id) && <em className="sus">Suspect</em>}{p.topics && w?.loc === s.loc && <em>Here now</em>}</button>; })}</div>
     {id && <PersonFile p={known.find((x) => x.id === id)!} />}</Desk>;
 }
 function PersonFile({ p }: { p: Person }) {

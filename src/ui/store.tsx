@@ -29,7 +29,7 @@ export const useOverlays = () => useContext(OCtx);
 
 export function GameProvider({ c, start, profile, setProfile, quit, children }: { c: CaseFile; start: State; profile: Profile; setProfile: Game['setProfile']; quit: () => void; children: ReactNode }) {
   const [s, setS] = useState(start), ref = useRef(start), dirty = useRef(false), timer = useRef(0), busy = useRef(false);
-  const [nav, setNav] = useState<Nav>({ to: start.result ? 'end' : start.talking ? 'talk' : 'office' }), hist = useRef<Nav[]>([]), navR = useRef(nav); navR.current = nav;
+  const [nav, setNav] = useState<Nav>({ to: start.result ? 'end' : start.talking ? 'talk' : start.loc !== c.hq ? 'scene' : 'office' }), hist = useRef<Nav[]>([]), navR = useRef(nav); navR.current = nav;
   const [toasts, setT] = useState<Toast[]>([]), [asking, setAsk] = useState<Ask | null>(null), [picking, setPick] = useState<Overlays['picking']>(null), [item, setItem] = useState<string | null>(null), [save, setSave] = useState<SaveState>({ st: 'saved', at: start.saved }), [newer, setNewer] = useState<S.Rec | null>(null);
   const I = idx(c), n = useRef(1);
 

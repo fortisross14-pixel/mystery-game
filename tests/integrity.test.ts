@@ -1,7 +1,7 @@
 import { expect, test } from 'vitest';
 import { secondGlass as c } from '../src/cases/second-glass';
 import { TRUTH } from '../src/cases/second-glass/truth';
-import { route } from '../src/engine/engine';
+import { newGame, route, suspects } from '../src/engine/engine';
 import { T } from '../src/engine/time';
 
 const tokens = new Map<string, string>();
@@ -39,7 +39,11 @@ test('the truth is physically possible', () => {
     for (let i = 1; i < ms.length; i++) { const gap = T(ms[i][2]) - T(ms[i - 1][3]), need = route(c, ms[i - 1][1], ms[i][1]).min; expect(gap >= need - 2, `${who} ${ms[i - 1][1]}→${ms[i][1]}: ${gap} min for a ${need} min drive`).toBe(true); expect(gap < 0).toBe(false); }
   }
 });
-test('the case is as large as promised', () => {
-  expect(c.people.filter((p) => p.suspect).length).toBeGreaterThanOrEqual(5); expect(c.evidence.length).toBeGreaterThanOrEqual(45); expect(c.requests.length).toBeGreaterThanOrEqual(15);
-  expect(c.footage.length).toBeGreaterThanOrEqual(4); expect(c.locations.find((l) => l.id === 'mercer')!.views.length).toBeGreaterThanOrEqual(8);
+test('the case has the agreed shape', () => {
+  const scene = c.locations.find((l) => l.id === c.startLoc)!, rooms = scene.views.filter((v) => !scene.views.some((w) => w.id !== v.id && w.spots.some((x) => x.id === v.id)));
+  expect(c.startLoc).not.toBe(c.hq); expect(rooms.length).toBeGreaterThanOrEqual(3); expect(rooms.length).toBeLessThanOrEqual(4);
+  const later = c.locations.filter((l) => l.id !== c.hq && !(c.begin.loc ?? []).includes(l.id)); expect(later.length).toBeGreaterThanOrEqual(3); expect(later.length).toBeLessThanOrEqual(5);
+  const talk = c.people.filter((p) => p.topics); expect(talk.length).toBeGreaterThanOrEqual(8); expect(talk.length).toBeLessThanOrEqual(10);
+  const sus = c.people.filter((p) => p.suspect); expect(sus.length).toBeGreaterThanOrEqual(3); expect(sus.length).toBeLessThanOrEqual(5);
+  const s = newGame(c, { detective: 'X', diff: 'detective', relaxed: false }); expect(suspects(c, s)).toEqual([]);
 });

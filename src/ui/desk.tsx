@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import type { Request } from '../engine/types';
-import { DEPT, capacity, deadline, endDay, has, phone, request, requestState, running, warrant, isLate, extend } from '../engine/engine';
+import { DEPT, capacity, deadline, endDay, has, phone, request, requestState, running, warrant, isLate, extend, suspects } from '../engine/engine';
 import { DAY, T, clock, dayOf, dayName, dur, stamp } from '../engine/time';
 import { FROM, commendations, rank, reputation, standing, RANKS } from '../engine/career';
 import { Btn, Cost, Desk, Face, Icon, Sheet, Thumb, cx } from './bits';
@@ -26,7 +26,7 @@ export function Lab() {
   const un = s.inbox.filter((m) => !m.read).length, [mid, setMid] = useState<string | null>(null), m = s.inbox.find((x) => x.id === mid) ?? null;
   const openMail = (id: string) => { setMid(id); play('paper'); edit((x) => { const q = x.inbox.find((y) => y.id === id)!; q.read = true; }); };
   const list = (d: Request['dept']) => c.requests.filter((r) => r.dept === d).map((r) => ({ r, q: requestState(c, s, r) })).filter((x) => x.q !== 'hidden');
-  const sus = c.people.filter((p) => p.suspect && p.id in s.pe);
+  const sus = suspects(c, s);
   return <Desk title="In-tray and requests" cls="labdesk" right={<div className="tabs"><button className={cx(tab === 'in' && 'on')} onClick={() => setTab('in')}>In-tray{un > 0 && <i className="n">{un}</i>}</button><button className={cx(tab === 'ask' && 'on')} onClick={() => setTab('ask')}>Requests</button><button className={cx(tab === 'war' && 'on')} onClick={() => setTab('war')}>Warrants</button></div>}>
     {tab === 'in' && <div className="mail"><ul>{s.inbox.map((x) => <li key={x.id}><button className={cx(!x.read && 'un', mid === x.id && 'on')} onClick={() => openMail(x.id)}><b>{x.title}</b><span>{x.from}</span><time>{stamp(x.t)}</time></button></li>)}{!s.inbox.length && <li className="none">Nothing in yet. Results and messages land here.</li>}</ul>
       {m ? <div className="memo"><article className="sheet note"><header><h3>{m.title}</h3><div className="sub">{m.from}, {stamp(m.t)}</div></header><p>{you(m.text)}</p></article>{m.ev && m.ev.length > 0 && <div className="grid mini">{m.ev.map((e) => <Thumb key={e} k={'ev:' + e} on={() => open('ev:' + e)} />)}</div>}</div> : s.inbox.length > 0 && <p className="none">Pick something up to read it.</p>}</div>}

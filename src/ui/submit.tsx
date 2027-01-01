@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import type { Claim } from '../engine/types';
-import { deadline, extend } from '../engine/engine';
+import { deadline, extend, suspects } from '../engine/engine';
 import { claimsFor, optionsFor, reopen, submit } from '../engine/evaluate';
 import { dayOf } from '../engine/time';
 import { SOLVED, close, knows, library, rank, tell } from '../engine/career';
@@ -22,7 +22,7 @@ export function Submit() {
   return <Desk title="The case for the prosecutor" cls="submit" sub={over ? 'The deadline has passed. It’s this, or hand it over.' : undefined} right={<>{over && !s.extended && <Btn on={() => { put(extend(s)); go('office'); }}>Ask for one more day</Btn>}<Btn on={() => void send(true)}>Hand it to another team</Btn></>}>
     <nav className="steps">{qs.map((x, k) => <button key={x.id} className={cx(k === i && 'on', done(x) && 'done')} onClick={() => setI(k)}>{name(x)}</button>)}<button className={cx(last && 'on')} onClick={() => setI(qs.length)}>Read it through</button></nav>
     {!last ? <div className="qclaim" key={q.id}><h2>{q.q}</h2>{q.help && <p className="soft">{q.help}</p>}
-      {q.kind === 'person' && <div className="suspects big">{c.people.filter((p) => p.suspect && p.id in s.pe).map((p) => <button key={p.id} className={cx(d(q.id).pick[0] === p.id && 'on')} onClick={() => { play('pin'); set(q.id, { pick: [p.id], ex: d(q.id).pick[0] === p.id ? d(q.id).ex : [] }); }}><Face id={p.portrait} /><span>{p.name}</span></button>)}</div>}
+      {q.kind === 'person' && <div className="suspects big">{suspects(c, s).map((p) => <button key={p.id} className={cx(d(q.id).pick[0] === p.id && 'on')} onClick={() => { play('pin'); set(q.id, { pick: [p.id], ex: d(q.id).pick[0] === p.id ? d(q.id).ex : [] }); }}><Face id={p.portrait} /><span>{p.name}</span></button>)}</div>}
       {(q.kind === 'one' || q.kind === 'many') && <div className={cx('opts', q.kind)}>{optionsFor(c, s, q).map((o) => { const on = d(q.id).pick.includes(o.id); return <button key={o.id} className={cx(on && 'on')} aria-pressed={on} onClick={() => { play('tap'); set(q.id, { pick: q.kind === 'one' ? [o.id] : on ? d(q.id).pick.filter((z) => z !== o.id) : [...d(q.id).pick, o.id] }); }}><i />{o.text}</button>; })}</div>}
       {q.kind === 'order' && <Order q={q} />}
       {q.enough ? <section className="exh"><h3>{q.kind === 'rebut' ? 'What rules them out?' : 'What proves it?'} <small>{d(q.id).ex.length} of {q.exhibits}</small></h3><div className="grid mini">{d(q.id).ex.map((k) => <Thumb key={k} k={k} small on={() => open(k)} />)}</div><Btn icon="plus" on={() => void pick({ title: q.q, note: 'Choose the exhibits that carry this.', max: q.exhibits, chosen: d(q.id).ex, ok: 'Attach these' }).then((k) => k && set(q.id, { ex: k }))}>{d(q.id).ex.length ? 'Change exhibits' : 'Attach exhibits'}</Btn></section> : null}

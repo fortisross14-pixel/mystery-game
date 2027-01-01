@@ -58,7 +58,7 @@ export interface Person {
   id: string; name: string; age: number; job: string; addr?: string; role: string; portrait: string;
   bio: { cond?: Cond; text: string }[]; rel: string;
   height?: string;
-  suspect?: boolean;
+  /** what has to be known before this person is worth a suspect file */ suspect?: Cond;
   presence?: Presence[]; patience?: number; formal?: Cond | false; refuse?: string;
   greet?: string[]; greetAgain?: string[]; bye?: string[];
   topics?: Topic[]; present?: Present[];

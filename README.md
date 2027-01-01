@@ -26,7 +26,7 @@ Every push to `main` is tested and published to GitHub Pages.
 | `art/` | The scripts that draw them: Blender (`bpy`) for places, objects and footage. `faces.py` cuts up the portrait sheet, which was made with Gemini. |
 | `tests/` | Automatic checks. |
 
-To add a case, write a folder like `src/cases/second-glass/`, then add it to `src/cases/index.ts`. It appears in the Cases list by itself. Names of pictures, portraits and recordings must be different from every other case’s (a test checks this).
+To add a case, write a folder like `src/cases/second-glass/`, then add it to `src/cases/index.ts`. It appears in the Cases list by itself. Every case starts at its scene, with three or four settings there, three to five places to unlock, eight to ten people to interview, three to five of whom can become suspects, and about 30 to 40 minutes of play. Names of pictures, portraits and recordings must be different from every other case’s (a test checks this).
 
 ## Credits
 

@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import type { Hyp } from '../engine/types';
-import { bump, clone, insight } from '../engine/engine';
+import { bump, clone, insight, suspects } from '../engine/engine';
 import { Btn, Desk, Face, Icon, Thumb, cx } from './bits';
 import { look } from './keys';
 import { useGame } from './store';
@@ -12,9 +12,9 @@ export function Theory() {
   return <Desk title="Suspects and theories" cls="theory" right={<div className="tabs"><button className={cx(tab === 'sus' && 'on')} onClick={() => setTab('sus')}>Suspect files</button><button className={cx(tab === 'hyps' && 'on')} onClick={() => setTab('hyps')}>Theories</button></div>}>{tab === 'sus' ? <Files attach={nav.a === 'file' ? nav.b : undefined} first={nav.a?.startsWith('file:') ? nav.a.slice(5) : undefined} /> : <Hyps />}</Desk>;
 }
 function Files({ attach, first }: { attach?: string; first?: string }) {
-  const { c, s, edit, pick, open } = useGame(), sus = c.people.filter((p) => p.suspect && p.id in s.pe), [who, setWho] = useState(first ?? sus[0]?.id), [hold, setHold] = useState(attach), f = s.files[who] ?? {}, p = sus.find((x) => x.id === who);
+  const { c, s, edit, pick, open } = useGame(), sus = suspects(c, s), [who, setWho] = useState(first ?? sus[0]?.id), [hold, setHold] = useState(attach), f = s.files[who] ?? {}, p = sus.find((x) => x.id === who);
   const putK = (cat: string, ks: string[]) => { edit((x) => { (x.files[who] ??= {})[cat] = ks; }); play('paper'); };
-  if (!p) return <p className="none">Nobody to suspect yet.</p>;
+  if (!p) return <p className="none">Nobody to suspect yet. A file opens here when something points at a person.</p>;
   return <div className="sfile"><div className="suspects tabsv">{sus.map((x) => <button key={x.id} className={cx(x.id === who && 'on')} onClick={() => setWho(x.id)}><Face id={x.portrait} /><span>{x.name}</span></button>)}</div>
     <div className="manila"><header><h2>{p.name}</h2><p>{p.rel}</p></header>{hold && <div className="holding"><Thumb k={hold} small on={() => open(hold)} /><p>Choose where this goes in {p.name.split(' ')[0]}’s file.</p><Btn on={() => setHold(undefined)}>Put it away</Btn></div>}
       <div className="six">{CATS.map(([id, name, q]) => { const ks = f[id] ?? []; return <section key={id}><h3>{name}</h3><p>{q}</p><div className="grid mini">{ks.map((k) => <Thumb key={k} k={k} small on={() => open(k)} />)}</div>{hold ? <Btn kind="main" off={ks.includes(hold)} on={() => { putK(id, [...ks, hold]); setHold(undefined); }}>{ks.includes(hold) ? 'Already here' : 'Put it here'}</Btn> : <Btn icon="plus" on={() => void pick({ title: `${p.name}: ${name.toLowerCase()}`, note: q, chosen: ks, ok: 'File these' }).then((x) => x && putK(id, x))}>{ks.length ? 'Change' : 'Add'}</Btn>}</section>; })}</div></div></div>;
