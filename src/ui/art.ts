@@ -1,6 +1,6 @@
 import { CASES } from '../cases';
 declare const __VERSION__: string;
-const Q = '?v=' + __VERSION__.split('.').slice(0, 2).join('.') + '.5';
+const Q = '?v=' + __VERSION__.split('.').slice(0, 2).join('.') + '.6';
 export const art = (n: string) => `./art/${n}.webp${Q}`;
 export const face = (id: string) => art('p/' + id);
 export const tape = (src: string, seg: string) => art(`cctv/${src}_${seg}`);

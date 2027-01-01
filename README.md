@@ -41,11 +41,11 @@ Every push to `main` is tested and published to GitHub Pages.
 | `src/cases/` | One folder for each case. All content, no screens. **Spoilers.** |
 | `src/ui/` | The screens. |
 | `public/art/` | Finished pictures and camera footage. |
-| `art/` | The scripts that draw them: Blender (`bpy`) for places, objects and footage. `faces.py` cuts up the portrait sheets made with Gemini. |
+| `art/` | The scripts that draw them: Blender (`bpy`) for places, objects and footage. `faces.py` cuts up the portrait sheets made with Gemini, and `looks.py` layers hair, glasses and a hat onto your detective and sergeant. |
 | `tests/` | Automatic checks. |
 
 Each case’s `proof.ts` says what every clue is worth for each suspect. To add a case, write a folder like `src/cases/second-glass/`, then add it to `src/cases/index.ts`. It appears in the Cases list by itself. Every case starts at its scene, with three or four settings there, three to five places to unlock, eight to ten people to interview, three to five of whom can become suspects, and about 30 to 40 minutes of play. Names of pictures, portraits and recordings must be different from every other case’s (a test checks this).
 
 ## Credits
 
-3D models and textures: [Poly Haven](https://polyhaven.com) (CC0). Fonts: Archivo, Newsreader, Courier Prime, Kalam (SIL Open Font License). Most of the portraits were generated with Gemini. Everything else was made for this game. All people, places and events are invented.
+3D models and textures: [Poly Haven](https://polyhaven.com) (CC0). Fonts: Archivo, Newsreader, Courier Prime, Kalam (SIL Open Font License). The portraits were generated with Gemini. Everything else was made for this game. All people, places and events are invented.
