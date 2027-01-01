@@ -118,3 +118,6 @@ textarea{resize:none;width:100%;line-height:1.45}input::placeholder,textarea::pl
 .mug .sus{top:auto;bottom:0;left:0;right:0;position:static;display:inline-block;background:none;color:var(--red,#9c2f27);border:1.5px solid currentColor;padding:0 .4rem;font-size:.8rem;margin-top:.3rem;transform:rotate(-2deg)}
 @media (max-width:560px){.cctv>header{flex-wrap:wrap}.cctv h1{flex:1;min-width:0}.cctv>header .gap{display:none}.secsel{width:100%}.secsel select{flex:1;min-width:0;max-width:none}}
 @media (max-height:480px) and (min-width:640px){.cctv:not(.two) .mon{display:grid;grid-template-columns:auto minmax(200px,1fr);grid-template-rows:auto auto auto auto 1fr;gap:.35rem .8rem;align-content:start}.cctv:not(.two) .glass{grid-row:1/-1;height:calc(100dvh - 142px);width:auto;max-height:none;max-width:60vw;margin:0}.cctv:not(.two) .mon>:not(.glass){min-width:0}.cctv:not(.two) .segs{flex-wrap:wrap;overflow:visible}.cctv:not(.two) .fix{flex-wrap:wrap;gap:.4rem;padding:.4rem .6rem}}
+
+/* the map's names have to be read at arm's length on a phone */
+@media (max-width:760px),(max-height:480px){.map text{font-size:3.1px}.map .pinn .you{font-size:2.5px;transform:translateY(.9px)}.map .region{font-size:2.6px}.map .region.s{font-size:2.1px}.map .mm{font-size:2px}}
