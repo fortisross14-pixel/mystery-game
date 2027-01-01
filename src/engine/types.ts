@@ -101,7 +101,7 @@ export interface CaseFile {
   spots: Record<string, Record<string, number[]>>;
   start: string; startLoc: string; hq: string;
   briefing: Slide[]; begin: Effect;
-  people: Person[]; locations: Location[]; roads: [string, string, number][];
+  people: Person[]; locations: Location[]; roads: [string, string, number][]; /** a building whose rooms are places of their own: outlined on the map */ inside?: { box: [number, number, number, number]; label: string };
   evidence: Evidence[]; statements: Statement[]; requests: Request[]; calls: Call[]; footage: Footage[];
   events: GameEvent[]; leads: Lead[]; hints: Hint[]; insights: Insight[]; warrants: Warrant[];
   opinions: { cond: Cond; text: string }[];

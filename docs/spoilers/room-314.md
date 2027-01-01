@@ -1,6 +1,6 @@
 # Room 314: the whole truth
 
-**Stop here if you want to play it.** Plan for case 03. Signature play: the timeline. The victim is the wrong person.
+**Stop here if you want to play it.** The truth behind case 03. Signature play: the timeline. The victim is the wrong person.
 
 ## Who and why
 The Alder House Hotel, the last weekend of a chess tournament. Leonard Voss, 61, the organiser, is found dead in room 314. Nearly everybody disliked him, and none of that matters: room 314 wasn't his. At 18:40 he swapped with **Ines Duarte**, 29, who leads the tournament, because her window wouldn't shut. Only the night manager's handwritten book says so.
@@ -15,23 +15,24 @@ The Alder House Hotel, the last weekend of a chess tournament. Leonard Voss, 61,
 | 21:10 | Marisol's pass card goes missing from her trolley on the second floor |
 | 21:55 | Voss argues with Dominic Fane in the bar about the prize money |
 | 22:10 | Voss goes up with a headache. His card opens 314 at 22:14. He takes a sleeping pill |
-| 22:44 | Graham leaves the lounge |
-| 22:51 | Marisol's card opens 314. She clocked off at 22:00 |
+| 22:44 | Graham leaves the hall |
+| 22:51 | Marisol's card opens 314. She clocked off at 22:00. The broadcast, which runs 15 minutes behind, still shows Graham in his chair |
 | 22:53 | Voss wakes. Graham hits him with the bedside clock. It stops |
 | 22:47–23:10 | Theo, on his own, plays five bad moves in a row and takes eleven minutes over one of them |
-| 23:02 | Graham uses the service stairs, and drops the card down the laundry chute |
-| 23:12 | Graham is back in the lounge. Theo's moves are good again |
+| 23:02 | Graham leaves 314, uses the service stairs, and drops the card down the laundry chute |
+| 23:05 | Graham stops at his own room, 207, and changes his jumper |
+| 23:12 | Graham is back in the hall. Theo's moves are good again |
 | 23:40 | Ines wins anyway, and goes up to 402 |
 | 08:05 | Housekeeping finds the body |
 
 ## What the innocent are hiding
-- **Celia Voss**, wife: says that she was asleep in the next room. She was packing to leave him, and rang a solicitor's night line at 22:48.
+- **Celia Voss**, wife: says that she was asleep in room 404. She was packing to leave him, and rang a solicitor's night line at 22:48.
 - **Dominic Fane**, sponsor: says that he went home at ten. He was in the manager's office, copying the accounts that prove Voss had spent the prize money.
 - **Marisol Vega**: lost her card, and was afraid to say so.
 - **Theo Rusk**: knows about the moves. He doesn't know about the room until he sees the times.
 
 ## Ways to prove it
-1. Time: the door log, the clock-off sheet, and the game record with its eleven-minute hole, against Graham's "I never left the lounge".
+1. Time: the door log, the clock-off sheet, and the game record with its eleven-minute hole, against Graham's "I never left the hall". His proof is the broadcast, which puts him in his chair at 22:51. The ballroom's wall clock is in the picture, and it reads 15 minutes earlier than the caption.
 2. Things: the card in the laundry, the earpiece in room 207, fibres, and the swap in the night book, which changes who the victim was meant to be.
 
 ## Shape
