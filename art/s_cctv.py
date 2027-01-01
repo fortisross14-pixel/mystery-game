@@ -10,7 +10,10 @@ def at(keys, i):
     ks = sorted(keys)
     if i <= ks[0]: return keys[ks[0]]
     for a, b in zip(ks, ks[1:]):
-        if i <= b: return lerp(keys[a], keys[b], (i - a) / (b - a))
+        if i <= b:
+            A, B = keys[a], keys[b]  # headings turn the short way round
+            if len(A) > 2: B = (*B[:2], A[2] + (B[2] - A[2] + 180) % 360 - 180, *B[3:])
+            return lerp(A, B, (i - a) / (b - a))
     return keys[ks[-1]]
 def volvo(x, y, rot, lights=True, braking=False): return car((x, y, 0), rot, SILVER, 'estate', lights=lights, plate='KRT 4471', braking=braking)
 def hatch(x, y, rot, lights=True): return car((x, y, 0), rot, GREEN, 'hatch', lights=lights, plate='MHA 302')

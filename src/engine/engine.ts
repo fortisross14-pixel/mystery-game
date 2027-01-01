@@ -175,7 +175,7 @@ export function warrant(c: CaseFile, s0: State, who: string, keys: string[]): { 
   const sum = keys.reduce((n, k) => n + groundsOf(s, k).reduce((m, g) => Math.max(m, w?.grounds[g] ?? 0), 0), 0), ok = !!w && sum >= w.need;
   if (ok) { s.fl['warrant_' + who] = s.now; apply(c, s, w!.eff, 'Warrant'); }
   const text = ok ? w!.granted : w?.refused ?? 'The judge is not satisfied. “This is a theory, Detective. Bring me something that ties this person to that room.”';
-  mail(s, 'Judge Amara Voss, chambers', ok ? 'Warrant granted' : 'Warrant refused', text); settle(c, s); return { s: bump(s), ok, text };
+  mail(s, 'Judge Amara Bello, chambers', ok ? 'Warrant granted' : 'Warrant refused', text); settle(c, s); return { s: bump(s), ok, text };
 }
 /** Exhibit keys: 'ev:x', 'st:x' or 'cap:id' (a captured frame counts as every mark inside it). */
 export function groundsOf(s: State, k: string): string[] {
