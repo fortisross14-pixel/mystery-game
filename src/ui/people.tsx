@@ -31,7 +31,7 @@ function PersonFile({ p }: { p: Person }) {
 
 const ORDER: Approach[] = ['reassure', 'clarify', 'silence', 'corroborate', 'press'];
 export function Talk() {
-  const { c, s, I, run, go, pick, edit, say, set } = useGame(), t = s.talking, [last, setLast] = useState(t?.who), end = useRef<HTMLDivElement>(null), [cat, setCat] = useState<string | null>(null), [seen, setSeen] = useState(0);
+  const { c, s, I, run, go, pick, edit, say, set, you } = useGame(), t = s.talking, [last, setLast] = useState(t?.who), end = useRef<HTMLDivElement>(null), [cat, setCat] = useState<string | null>(null), [seen, setSeen] = useState(0);
   useEffect(() => { if (t) setLast(t.who); }, [t]); useEffect(() => { ambience('talk'); }, []);
   const p = I.pe.get(t?.who ?? last ?? 'claire')!, iv = s.iv[p.id], ses = iv?.sessions[iv.sessions.length - 1], n = ses?.lines.length ?? 0;
   useEffect(() => { if (seen >= n) return; const l = ses!.lines[seen], id = window.setTimeout(() => setSeen((x) => x + 1), set.calm ? 0 : l.w === 'you' ? 150 : 420 + Math.min(900, (ses!.lines[seen - 1]?.t.length ?? 0) * 9)); return () => clearTimeout(id); }, [seen, n]);
@@ -43,7 +43,7 @@ export function Talk() {
   const bg = ses.formal ? 'interview_room' : loc.views.find((v) => v.id === 'living')?.img ?? loc.views[0]?.img ?? 'interview_room';
   return <section className="talk"><img className="tbg" src={art(bg)} alt="" />
     <div className="who"><Face id={p.portrait} /><div><h1>{p.name}</h1><p>{p.role}</p></div></div>
-    <div className="script" onClick={() => !ready && setSeen(n)}><div className="lines">{ses.lines.slice(0, seen).map((l: Line, i) => <div key={i} className={cx('ln', l.w)}><p>{l.t}</p>{l.st && <span className="got"><button onClick={() => pinSt(l.st!)}><Icon n="pin" />{s.board.nodes.some((q) => q.ref === 'st:' + l.st) ? 'Pinned' : 'Pin'}</button></span>}</div>)}{!ready && <div className="ln wait"><i /><i /><i /></div>}<div ref={end} /></div></div>
+    <div className="script" onClick={() => !ready && setSeen(n)}><div className="lines">{ses.lines.slice(0, seen).map((l: Line, i) => <div key={i} className={cx('ln', l.w)}><p>{l.w === 'them' ? you(l.t) : l.t}</p>{l.st && <span className="got"><button onClick={() => pinSt(l.st!)}><Icon n="pin" />{s.board.nodes.some((q) => q.ref === 'st:' + l.st) ? 'Pinned' : 'Pin'}</button></span>}</div>)}{!ready && <div className="ln wait"><i /><i /><i /></div>}<div ref={end} /></div></div>
     {t ? <div className="asks"><div className="tabs">{cats.map((k) => <button key={k} className={cx(cur === k && 'on')} onClick={() => setCat(k)}>{k}{tops.some((x) => x.cat === k && isNew(x)) && <i className="dot" />}</button>)}</div>
       <div className="qs">{tops.filter((x) => x.cat === cur).map((x) => <button key={x.id} className={cx('q', !isNew(x) && 'old', t.topic === x.id && 'cur')} onClick={() => act((y) => ask(c, y, x))}>{x.q}</button>)}</div>
       <div className="ways"><span>{t.topic ? 'And then' : 'Ask something first'}</span>{ORDER.map((a) => <Btn key={a} off={!t.topic} on={() => act((y) => approach(c, y, a))}>{APPROACH[a].label}</Btn>)}</div>

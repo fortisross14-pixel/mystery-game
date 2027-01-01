@@ -3,7 +3,7 @@ import type { CaseFile, State } from '../engine/types';
 import { blocked, idx, needsOvertime, bump, clone } from '../engine/engine';
 import { dayOf } from '../engine/time';
 import * as S from '../engine/saves';
-import type { Profile, Settings } from '../engine/career';
+import { addressed, type Profile, type Settings } from '../engine/career';
 import { play } from './sound';
 
 export type Nav = { to: string; a?: string; b?: string };
@@ -17,7 +17,7 @@ export interface Game {
   /** Change something that takes no time. */ edit: (f: (s: State) => void) => void; put: (s: State) => void;
   say: (t: Omit<Toast, 'id'>) => void; ask: (q: Omit<Ask, 'done'>) => Promise<boolean>;
   pick: (o: PickOpts) => Promise<string[] | null>; open: (key: string) => void;
-  profile: Profile; setProfile: (f: (p: Profile) => Profile) => void; set: Settings;
+  profile: Profile; /** text spoken to you, with the name you go by */ you: (t: string) => string; setProfile: (f: (p: Profile) => Profile) => void; set: Settings;
   save: SaveState; saveNow: () => Promise<boolean>; quit: () => void;
 }
 const Ctx = createContext<Game>(null as unknown as Game);
@@ -61,7 +61,8 @@ export function GameProvider({ c, start, profile, setProfile, quit, children }: 
   const ask = useCallback((q: Omit<Ask, 'done'>) => new Promise<boolean>((ok) => setAsk({ ...q, done: (v) => { setAsk(null); ok(v); } })), []);
   const pick = useCallback((o: PickOpts) => new Promise<string[] | null>((ok) => setPick({ ...o, done: (v) => { setPick(null); ok(v); } })), []);
 
-  const notice = useCallback((a: State, b: State) => { const k = b.inbox.length - a.inbox.length; if (k > 0) { play('result'); for (const m of b.inbox.slice(0, Math.min(2, k)).reverse()) say({ title: m.title, text: m.text.length > 120 ? m.text.slice(0, m.text.lastIndexOf(' ', 116)) + '…' : m.text, go: { to: 'inbox' } }); } }, [say]);
+  const prR = useRef(profile); prR.current = profile;
+  const notice = useCallback((a: State, b: State) => { const k = b.inbox.length - a.inbox.length; if (k > 0) { play('result'); for (const m of b.inbox.slice(0, Math.min(2, k)).reverse().map((q) => ({ ...q, text: addressed(prR.current, q.text) }))) say({ title: m.title, text: m.text.length > 120 ? m.text.slice(0, m.text.lastIndexOf(' ', 116)) + '…' : m.text, go: { to: 'inbox' } }); } }, [say]);
   const run = useCallback<Game['run']>(async (min, f, o) => {
     const cur = ref.current; if (cur.result) { say({ title: 'This case is closed', text: 'You can still look through everything.' }); return null; } const why = min ? blocked(cur, min) : null; if (why) { play('tap'); say({ title: why, kind: 'bad', go: /End the day/.test(why) ? { to: 'night' } : /deadline/.test(why) ? { to: 'submit' } : undefined }); return null; }
     let base = cur;
@@ -71,7 +72,7 @@ export function GameProvider({ c, start, profile, setProfile, quit, children }: 
   }, [ask, notice, put, say]);
   const edit = useCallback((f: (s: State) => void) => { const x = clone(ref.current); f(x); put(bump(x)); }, [put]);
 
-  const g = useMemo<Game>(() => ({ c, s, I, nav, go, back, run, edit, put, say, ask, pick, open: (k) => { play('paper'); setItem(k); }, profile, setProfile, set: profile.settings, save, saveNow, quit }), [c, s, I, nav, go, back, run, edit, put, say, ask, pick, profile, setProfile, save, saveNow, quit]);
+  const g = useMemo<Game>(() => ({ c, s, I, nav, go, back, run, edit, put, say, ask, pick, open: (k) => { play('paper'); setItem(k); }, profile, you: (t) => addressed(profile, t), setProfile, set: profile.settings, save, saveNow, quit }), [c, s, I, nav, go, back, run, edit, put, say, ask, pick, profile, setProfile, save, saveNow, quit]);
   const ov = useMemo<Overlays>(() => ({ toasts, drop: (id) => setT((x) => x.filter((y) => y.id !== id)), asking, picking, item, close: () => setItem(null), open: (k) => setItem(k), newer, takeNewer: (take) => { const r = newer!; setNewer(null); if (take) { ref.current = r.data; setS(r.data); setNav({ to: 'office' }); } else { const x = clone(ref.current); x.rev = r.rev + 1; put(x); } } }), [toasts, asking, picking, item, newer, put]);
   return <Ctx.Provider value={g}><OCtx.Provider value={ov}>{children}</OCtx.Provider></Ctx.Provider>;
 }

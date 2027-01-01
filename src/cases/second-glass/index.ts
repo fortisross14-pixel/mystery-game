@@ -1,4 +1,5 @@
 import type { CaseFile } from '../../engine/types';
+import spots from './spots.json';
 import { people } from './people';
 import { statements } from './statements';
 import { locations, roads } from './locations';
@@ -7,7 +8,7 @@ import { calls, events, footage, hints, insights, leads, opinions, requests, war
 import { briefing, claims, epilogue, judge, missed, outcomes, resolution } from './ending';
 
 export const secondGlass: CaseFile = {
-  id: 'second-glass', no: '01', title: 'The Second Glass', concept: 'A death in a quiet lane', day1: 'Tuesday 14 November', days: 5,
+  id: 'second-glass', no: '01', title: 'The Second Glass', concept: 'A death in a quiet lane', pitch: 'An architect is found dead at home. There’s wine on the table, and two glasses.', cover: 'mercer_ext', length: 'About two hours', spots, day1: 'Tuesday 14 November', days: 5,
   start: 'D1 08:10', startLoc: 'hq', hq: 'hq', briefing,
   begin: { ev: ['report', 'wife_prelim', 'neighbour_note', 'hale_call'], pe: ['daniel', 'claire', 'marcus', 'agnes', 'iris', 'cho'], loc: ['hq', 'mercer', 'office'] },
   people, locations, roads, evidence, statements, requests, calls, footage, events, leads, hints, insights, warrants, opinions,

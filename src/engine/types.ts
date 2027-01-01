@@ -96,7 +96,9 @@ export interface Outcome { id: string; title: string; text: string; head: string
 export interface Slide { img: string; text: string; cap?: string; clip?: [string, string]; quote?: [string, string] }
 
 export interface CaseFile {
-  id: string; no: string; title: string; concept: string; day1: string; days: number;
+  id: string; no: string; title: string; concept: string; /** a line for the case list, and its picture */ pitch: string; cover: string; length: string; day1: string; days: number;
+  /** where things are in each picture, made by the art scripts. Picture, portrait and recording names must be unique across cases. */
+  spots: Record<string, Record<string, number[]>>;
   start: string; startLoc: string; hq: string;
   briefing: Slide[]; begin: Effect;
   people: Person[]; locations: Location[]; roads: [string, string, number][];

@@ -26,7 +26,7 @@ Every push to `main` is tested and published to GitHub Pages.
 | `art/` | The scripts that draw them: Blender (`bpy`) for places, objects and footage. `faces.py` cuts up the portrait sheet, which was made with Gemini. |
 | `tests/` | Automatic checks. |
 
-To add a case, write a folder like `src/cases/second-glass/`, then add it to `src/cases/index.ts`.
+To add a case, write a folder like `src/cases/second-glass/`, then add it to `src/cases/index.ts`. It appears in the Cases list by itself. Names of pictures, portraits and recordings must be different from every other case’s (a test checks this).
 
 ## Credits
 

@@ -60,11 +60,11 @@ export function evaluate(c: CaseFile, s: State, surrendered = false): Result {
   if (surrendered) { eff = 0; ew.push('The case was handed over.'); }
   const parts = [
     { name: 'Identification', got: right ? 25 : 0, of: 25, why: right ? 'You named the person responsible.' : accused ? `${idx(c).pe.get(accused)?.name} did not do this.` : 'Nobody was named.' },
-    { name: 'Reconstruction', got: r(20 * factual), of: 20, why: factual > .85 ? 'Your account matches what happened almost exactly.' : factual > .5 ? 'You had the shape of it, with some pieces wrong or missing.' : 'Your account of that night was a long way from the truth.' },
-    { name: 'Strength of evidence', got: r(25 * strength * (right ? 1 : .25)), of: 25, why: !right ? 'However strong it looked, it pointed the wrong way.' : main < .5 ? 'Too little of it put this person in that room.' : reb < .5 ? 'Strong, but you left the defence other people to point at.' : strength > .8 ? 'Independent sources, all agreeing. There was nowhere to go.' : 'Enough to stand up, with some gaps.' },
+    { name: 'Reconstruction', got: r(20 * factual), of: 20, why: !accused ? 'You gave no account of that night.' : factual > .85 ? 'Your account matches what happened almost exactly.' : factual > .5 ? 'You had the shape of it, with some pieces wrong or missing.' : 'Your account of that night was a long way from the truth.' },
+    { name: 'Strength of evidence', got: r(25 * strength * (right ? 1 : .25)), of: 25, why: !accused ? 'Nothing was put in front of a court.' : !right ? 'However strong it looked, it pointed the wrong way.' : main < .5 ? 'Too little of it put this person in that room.' : reb < .5 ? 'Strong, but you left the defence other people to point at.' : strength > .8 ? 'Independent sources, all agreeing. There was nowhere to go.' : 'Enough to stand up, with some gaps.' },
     { name: 'Completeness', got: r(15 * found / (c.missed.length || 1)), of: 15, why: `You found ${found} of the ${c.missed.length} things that mattered most.` },
     { name: 'Use of resources', got: Math.max(0, eff), of: 10, why: ew.join(' ') || 'Done within the time and the staff you were given.' },
-    { name: 'Independence', got: surrendered ? 0 : Math.max(0, 5 - s.hints), of: 5, why: s.hints ? 'You asked Iris for a steer.' : 'You did this without asking for a hint.' },
+    { name: 'Independence', got: surrendered ? 0 : Math.max(0, 5 - s.hints), of: 5, why: surrendered ? 'Somebody else will finish it.' : s.hints ? 'You asked Iris for a steer.' : 'You did this without asking for a hint.' },
   ];
   return { accused, outcome, strength, total: parts.reduce((n, p) => n + p.got, 0), parts, claims: rows, at: s.now };
 }

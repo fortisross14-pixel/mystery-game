@@ -2,7 +2,24 @@ import type { CaseFile, State } from './types';
 /** What outlasts a case: the detective's record. */
 export interface Closed { caseId: string; title: string; game: string; when: number; outcome: string; outcomeTitle: string; total: number; diff: string; head: string; sub: string; accused: string }
 export interface Settings { highlight: boolean; bar: boolean; sound: boolean; music: number; fx: number; text: number; calm: boolean }
-export interface Profile { rev: number; name: string; closed: Closed[]; settings: Settings; seenHelp?: boolean }
+/** Who you are. Nothing here makes the work easier; it's how the city sees you. */
+export interface Detective { face: string; addr: string; from: string; ink: string; badge: string }
+export interface Profile { rev: number; name: string; det?: Detective; closed: Closed[]; /** cases whose truth you asked to be told */ told?: string[]; settings: Settings; seenHelp?: boolean }
+export const FROM: [string, string, string][] = [
+  ['uniform', 'Ten years in uniform', 'Uniform, was it? Good. You’ll know how to stand on a doorstep.'],
+  ['missing', 'Missing persons', 'Missing persons. Then you’re used to waiting for a phone to ring.'],
+  ['fraud', 'The fraud desk', 'Fraud. So you read things to the end. That’ll make one of us.'],
+  ['nights', 'The night desk', 'The night desk. You’ll have heard every lie there is, most of them before breakfast.'],
+];
+export const ADDR = ['Detective', '+', 'Sir', 'Ma’am'];
+export const INKS: [string, string][] = [['#22305c', 'Blue'], ['#1f1d1a', 'Black'], ['#23513c', 'Green'], ['#7a2a22', 'Red']];
+export const newDetective = (): Detective => ({ face: '', addr: 'Detective', from: 'uniform', ink: INKS[0][0], badge: String(1000 + Math.floor(Math.random() * 9000)) });
+/** Cases say “Detective”; people call you what you asked to be called. */
+export function addressed(p: Profile, t: string): string {
+  const a = p.det?.addr ?? 'Detective'; if (a === 'Detective') return t;
+  const last = p.name.trim().split(/\s+/).at(-1), to = a === '+' ? (last && last !== 'Detective' ? 'Detective ' + last : 'Detective') : a;
+  return t.replace(/\bDetective\b(?! Sergeant)/g, (_, i: number) => (a === '+' || !/[,;:]\s$/.test(t.slice(0, i)) ? to : to.toLowerCase()));
+}
 export const SETTINGS: Settings = { highlight: false, bar: true, sound: true, music: .5, fx: .7, text: 1, calm: false };
 export const newProfile = (): Profile => ({ rev: 0, name: '', closed: [], settings: { ...SETTINGS } });
 export const RANKS: [string, number][] = [['Junior Detective', 0], ['Detective', 60], ['Senior Detective', 200], ['Lead Investigator', 360], ['Detective Sergeant', 540], ['Major Crimes Investigator', 740], ['Special Investigations Lead', 900]];
@@ -15,6 +32,28 @@ export function commendations(p: Profile): string[] {
   if (f.length) o.push('Chief’s commendation: a conviction that held'); if (p.closed.some((c) => c.total >= 90)) o.push('Halden Medal: outstanding case file'); if (f.some((c) => c.diff === 'veteran')) o.push('Veteran’s bar'); return o;
 }
 export function close(p: Profile, c: CaseFile, s: State, game: string): Profile {
-  const r = s.result!, out = c.outcomes.find((x) => x.id === r.outcome)!; if (p.closed.some((x) => x.game === game)) return p;
+  const r = s.result!, out = c.outcomes.find((x) => x.id === r.outcome)!; if (p.closed.some((x) => x.game === game) || knows(p, c.id)) return p;
   return { ...p, rev: p.rev + 1, closed: [{ caseId: c.id, title: c.title, game, when: Date.now(), outcome: r.outcome, outcomeTitle: out.title, total: r.total, diff: s.relaxed ? 'relaxed' : s.diff, head: out.head, sub: out.sub, accused: r.accused }, ...p.closed] };
+}
+
+// ---------------------------------------------------------------- the library of cases
+/** How many attempts on other cases before a missed one can be opened again. */
+export const COOL = 2;
+export const SOLVED = ['full', 'lesser'];
+/** Once you know what happened, playing again is off the record. */
+export const knows = (p: Profile, id: string) => !!p.told?.includes(id) || p.closed.some((x) => x.caseId === id && SOLVED.includes(x.outcome));
+export const tell = (p: Profile, id: string): Profile => (knows(p, id) ? p : { ...p, rev: p.rev + 1, told: [...(p.told ?? []), id] });
+export interface Shelf { id: string; state: 'new' | 'cold' | 'ready' | 'solved' | 'told'; left: number; tries: number; best?: Closed }
+export function library(p: Profile, ids: string[]): Shelf[] {
+  const out = ids.map((id): Shelf => {
+    const mine = p.closed.filter((x) => x.caseId === id), best = [...mine].sort((a, b) => b.total - a.total)[0], tries = mine.length;
+    if (mine.some((x) => SOLVED.includes(x.outcome))) return { id, state: 'solved', left: 0, tries, best };
+    if (p.told?.includes(id)) return { id, state: 'told', left: 0, tries, best };
+    if (!tries) return { id, state: 'new', left: 0, tries };
+    const left = Math.max(0, COOL - p.closed.slice(0, p.closed.findIndex((x) => x.caseId === id)).length);
+    return { id, state: left ? 'cold' : 'ready', left, tries, best };
+  });
+  // never leave somebody with nothing to play
+  if (!out.some((x) => x.state === 'new' || x.state === 'ready')) for (const x of out) if (x.state === 'cold') { x.state = 'ready'; x.left = 0; }
+  return out;
 }
