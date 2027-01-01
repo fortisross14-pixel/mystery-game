@@ -10,6 +10,7 @@ import { CasePage, Cases, You } from './cases';
 import { art } from './art';
 import { Btn, Dialogs, ItemOverlay, PickOverlay, cx } from './bits';
 import { GameProvider, useGame } from './store';
+import { Guard } from './guard';
 import { MapView, NavBar, Office, Scene, TopBar } from './places';
 import { People, Talk } from './people';
 import { Calendar, CaseFilePage, Evidence, Iris, Lab, Morning, Night, Notes, Phone, Record } from './desk';
@@ -33,10 +34,10 @@ export function App() {
   return <GameProvider key={game.created + ':' + game.rev} c={caseOf(game.caseId)} start={game} profile={prof} setProfile={setProfile} quit={() => setGame(null)}>{brief ? <Briefing done={() => setBrief(false)} /> : <Shell />}<ItemOverlay /><PickOverlay /><Dialogs /></GameProvider>;
 }
 function Shell() {
-  const { nav, set, s } = useGame(), t = s.result && nav.to === 'office' ? 'end' : s.talking ? 'talk' : nav.to, full = ['night', 'morning', 'end', 'talk'].includes(t);
+  const { nav, set, s, go } = useGame(), t = s.result && nav.to === 'office' ? 'end' : s.talking ? 'talk' : nav.to, full = ['night', 'morning', 'end', 'talk'].includes(t);
   const V = { office: Office, scene: Scene, map: MapView, people: People, talk: Talk, evidence: Evidence, lab: Lab, inbox: Lab, phone: Phone, calendar: Calendar, notes: Notes, case: CaseFilePage, iris: Iris, night: Night, morning: Morning, record: Record, board: Board, tapes: Tapes, timeline: Timeline, theory: Theory, submit: Submit, end: End, options: Options, help: Help }[t] ?? Office;
   const key = ['people', 'tapes', 'office', 'talk', 'end'].includes(t) ? t : `${t}/${nav.a ?? ''}/${nav.b ?? ''}`;
-  return <main className={cx('shell', set.bar && !full && 'hasbar', full && 'full')}>{!full && <TopBar />}<div className="view"><V key={key} /></div>{set.bar && !full && <NavBar />}</main>;
+  return <main className={cx('shell', set.bar && !full && 'hasbar', full && 'full')}>{!full && <TopBar />}<div className="view"><Guard key={key} out={() => go(t === 'office' ? 'map' : 'office')}><V /></Guard></div>{set.bar && !full && <NavBar />}</main>;
 }
 function Briefing({ done }: { done: () => void }) {
   const { c, set, you } = useGame(), [n, setN] = useState(0), b = c.briefing[n]; useEffect(() => snd.ambience('film'), []);

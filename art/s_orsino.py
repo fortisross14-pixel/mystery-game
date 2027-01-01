@@ -88,6 +88,7 @@ def stopcam(seg):
     def f(i):
         if seg != 'i3': ecar()
         if seg == 'i1':
+            estate()
             x = 3.4 if i < 5 else 3.4 - (i - 4) ** 1.35 * 1.5; i < 12 and adam(x, i >= 3, i in (3, 4)); i >= 3 and beams(x, -6.05, 180)
             i < 5 and box((.02, .1, .07), (2.55, -6.2, 1.12), mat((1, .5, .2), .4, emit=1.5))
             if i <= 3: pass

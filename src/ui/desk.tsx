@@ -36,7 +36,7 @@ export function Lab() {
       <h4>Whose home?</h4><div className="suspects">{sus.map((p) => <button key={p.id} className={cx(who === p.id && 'on')} onClick={() => setWho(p.id)} disabled={('warrant_' + p.id) in s.fl}><Face id={p.portrait} /><span>{p.name}{('warrant_' + p.id) in s.fl && <em>Granted</em>}</span></button>)}</div>
       <h4>On what grounds?</h4><div className="grid mini">{keys.map((k) => <Thumb key={k} k={k} small on={() => open(k)} />)}</div><Btn icon="plus" on={() => void pick({ title: 'Grounds for the warrant', note: 'Attach what ties this person to the crime.', chosen: keys, max: 8, ok: 'Attach these' }).then((x) => x && setKeys(x))}>{keys.length ? 'Change the grounds' : 'Attach evidence'}</Btn>
       <div className="signrow"><Btn kind="main" off={!who || !keys.length} on={() => void run(60, (x) => { const r = warrant(c, x, who!, keys); void g.ask({ title: r.ok ? 'Granted' : 'Refused', text: r.text, yes: r.ok ? 'Good' : 'Back to work', no: '' }); return r.s; }, { quiet: true }).then((x) => x && play('stamp'))}>Put it before the judge <Cost min={60} s={s} /></Btn></div></article></div>}
-    {void I}</Desk>;
+    </Desk>;
 }
 
 // ---------------------------------------------------------------- telephone
@@ -60,8 +60,8 @@ export function Calendar() {
 // ---------------------------------------------------------------- notebook, case file, sergeant
 export function Notes() { const { s, edit } = useGame(); useEffect(() => ambience('office'), []); return <Desk title="Notebook" sub="Nobody else reads this"><textarea className="nbook" value={s.notes} placeholder={'What doesn’t make sense?'} onChange={(e) => edit((x) => { x.notes = e.target.value; })} spellCheck={false} /></Desk>; }
 export function CaseFilePage() {
-  const { c, s, I, open, go } = useGame(), v = c.people.find((p) => p.role === 'Victim')!, ls = leadsOf(c, s), first = (c.begin.ev ?? []); useEffect(() => ambience('office'), []);
-  return <Desk title={`Case ${c.no}: ${c.title}`} sub={c.ref} cls="casedesk"><div className="folder"><div className="fl"><Face id={v.portrait} /><h2>{v.name}</h2><p>{v.job}. {v.age}. Found at home on Tuesday morning.</p><div className="grid mini">{first.map((e) => <Thumb key={e} k={'ev:' + e} on={() => open('ev:' + e)} />)}</div></div>
+  const { c, s, I, open, go } = useGame(), v = I.pe.get(c.about.who)!, ls = leadsOf(c, s), first = (c.begin.ev ?? []); useEffect(() => ambience('office'), []);
+  return <Desk title={`Case ${c.no}: ${c.title}`} sub={c.ref} cls="casedesk"><div className="folder"><div className="fl"><Face id={v.portrait} /><h2>{v.name}</h2><p>{v.job}. {v.age}. {c.about.line}</p><div className="grid mini">{first.map((e) => <Thumb key={e} k={'ev:' + e} on={() => open('ev:' + e)} />)}</div></div>
     <div className="fr"><h2>Open questions</h2><ul className="leads">{ls.map((l) => <li key={l.id}>{l.text}</li>)}{!ls.length && <li>None that you’ve written down.</li>}</ul><div className="row"><Btn icon="theory" on={() => go('theory')}>Suspects and theories</Btn><Btn kind="red" on={() => go('submit')}>Submit the case</Btn></div></div></div>{void I}</Desk>;
 }
 export function Iris() {

@@ -26,6 +26,7 @@ const ids = (xs: { id: string }[]) => new Set(xs.map((x) => x.id));
 const E = ids(c.evidence), S = ids(c.statements), P = ids(c.people), L = ids(c.locations), F = ids(c.footage), R = ids(c.requests), I = ids(c.insights);
 const M = new Set(c.footage.flatMap((f) => f.segs.flatMap((s) => (s.marks ?? []).map((m) => m.id))));
 
+test('the folder has somebody on the front of it', () => { expect(c.people.some((p) => p.id === c.about.who)).toBe(true); expect(c.about.line).toBeTruthy(); });
 test('no id is used that does not exist', () => {
   const bad: string[] = [];
   for (const [t, path] of tokens) {
