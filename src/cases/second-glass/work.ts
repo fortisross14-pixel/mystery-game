@@ -102,7 +102,7 @@ export const leads: Lead[] = [
 ];
 
 export const hints: Hint[] = [
-  { id: 'h1', cond: 'ev:glassB', until: 'ev:glassB_prints', l2: 'The coffee table. Two people having a drink usually reach for the same sort of glass.', l3: 'The two glasses on the table don’t match each other. One matches what’s in the kitchen. Ask the lab about the one that doesn’t.' },
+  { id: 'h1', cond: 'ev:glassB', until: { any: ['ev:glassB_prints', 'ev:glassB_dna'] }, l2: 'The coffee table. Two people having a drink usually reach for the same sort of glass.', l3: 'The two glasses on the table don’t match each other. One matches what’s in the kitchen. Ask the lab about the one that doesn’t.' },
   { id: 'h2', cond: 'st:marcus_home', until: 'st:marcus_visit', l2: 'Marcus Hale’s evening. Somebody brought that bottle.', l3: 'Marcus says he went straight to The Lantern. The wine shop, the bar, and the glass in the draining rack might each disagree.' },
   { id: 'h3', cond: 'ev:phone_records', until: 'st:jo_call_msg', l2: 'The phone records, and what the sisters each say about calls that night.', l3: 'Joanna says nobody rang. The 21:41 call lasted six minutes, and it was to her house.' },
   { id: 'h4', cond: 'cctv:doorbell', until: 'mk:patrol', l2: 'The doorbell camera’s clock. Is there anything on it that you can time another way?', l3: 'The first officers arrived at 07:29. Look at what the doorbell says when they pull up.' },

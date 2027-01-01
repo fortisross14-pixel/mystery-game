@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type CSSProperties, type PointerEvent as PE, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type CSSProperties, type KeyboardEvent as KE, type PointerEvent as PE, type ReactNode } from 'react';
 import type { Doc, DocBlock, State } from '../engine/types';
 import { capacity, has, request, requestState, running, DEPT } from '../engine/engine';
 import { KIND } from '../engine/timeline';
@@ -49,6 +49,13 @@ export function Zoomer({ children, turn, cls, max = 5, reset }: { children: Reac
   </div>;
 }
 
+/** A layer over the game: takes the keyboard while it is up, keeps Tab inside, closes on Escape, then gives focus back. */
+export function Layer({ cls, label, close, children }: { cls?: string; label: string; close?: () => void; children: ReactNode }) {
+  const el = useRef<HTMLDivElement>(null), cl = useRef(close); cl.current = close;
+  useEffect(() => { const was = document.activeElement as HTMLElement | null; el.current!.focus({ preventScroll: true }); return () => { if (was?.isConnected) was.focus({ preventScroll: true }); }; }, []);
+  const key = (e: KE) => { e.stopPropagation(); if (e.key === 'Escape') { cl.current?.(); return; } if (e.key !== 'Tab') return; const f = [...el.current!.querySelectorAll<HTMLElement>('button:not(:disabled),input,select,textarea')]; if (!f.length) return; const a = document.activeElement; if (e.shiftKey && (a === f[0] || a === el.current)) { e.preventDefault(); f.at(-1)!.focus(); } else if (!e.shiftKey && a === f.at(-1)) { e.preventDefault(); f[0].focus(); } };
+  return <div ref={el} className={cx('over', cls)} role="dialog" aria-modal="true" aria-label={label} tabIndex={-1} onKeyDown={key} onClick={(e) => e.target === e.currentTarget && close?.()}>{children}</div>;
+}
 // ---------------------------------------------------------------- one exhibit, as it lies on the table
 function Visual({ k, big }: { k: string; big?: boolean }) {
   const { c, s, I } = useGame(), id = k.slice(k.indexOf(':') + 1);
@@ -67,7 +74,7 @@ export function ItemOverlay() {
   const onTl = times.length > 0 && times.every((t) => s.tl.some((y) => y.ref === k && y.from === t.from));
   const compare = async () => { if (other) { setOther(null); return; } const p = await pick({ title: 'Lay it beside what?', max: 1, kinds: ['ev', 'cap', 'st'] }); if (p?.[0]) setOther(p[0]); };
   const file = () => { close(); go('theory', 'file', k); };
-  return <div className="over" role="dialog" aria-label={l.name} onClick={(ev) => ev.target === ev.currentTarget && close()}><div className={cx('table', other && 'two')}>
+  return <Layer label={l.name} close={close}><div className={cx('table', other && 'two')}>
     <div className="tside"><Visual k={k} />{other && <div className="beside"><Visual k={other} /><Btn icon="close" title="Put it away" on={() => setOther(null)} cls="away" /></div>}</div>
     <aside className="info"><button className="x" onClick={close} aria-label="Close"><Icon n="close" /></button>
       <h2>{st ? I.pe.get(st.who)!.name : l.name}</h2>
@@ -79,7 +86,7 @@ export function ItemOverlay() {
       <div className="row">{!pinned && <Btn icon="pin" on={pin}>Pin to board</Btn>}{pinned && <Btn icon="board" on={() => { close(); go('board'); }}>On the board</Btn>}<Btn icon="split" on={compare}>{other ? 'Put it away' : 'Compare'}</Btn>{times.length > 0 && <Btn icon="timeline" off={onTl} on={toTl}>{onTl ? 'On the timeline' : 'To timeline'}</Btn>}<Btn icon="theory" on={file}>To a suspect file</Btn>{cap && <Btn icon="tapes" on={() => { close(); go('tapes', cap.src, `${cap.seg}:${cap.frame}`); }}>Open the recording</Btn>}</div>
       {reqs.length > 0 && <section className="exams"><h3>Examinations</h3>{reqs.map((r) => { const q = requestState(c, s, r), full = running(c, s, r.dept).length >= capacity(s, r.dept), run_ = s.reqs.find((x) => x.id === r.id); return <div key={r.id} className={cx('exam', q)}><div><b>{r.name}</b><small>{q === 'open' ? full ? `${DEPT[r.dept]}: no room until something finishes` : `${DEPT[r.dept]}, ${r.hours} h` : q === 'running' ? `Due ${stamp(run_!.due)}` : q === 'done' ? 'Finished. It’s in your tray.' : 'Too late for this one'}</small></div>{q === 'open' && <Btn off={full} on={() => void run(5, (x) => request(c, x, r.id)).then((x) => x && play('stamp'))}>Send</Btn>}</div>; })}</section>}
       {e && <label className="fld"><span>Your note</span><textarea rows={2} value={s.ev[id].note ?? ''} placeholder="Only you will read this" onChange={(ev) => edit((x) => { x.ev[id].note = ev.target.value; })} /></label>}
-    </aside></div></div>;
+    </aside></div></Layer>;
 }
 /** A free place near the middle of what the player last looked at. */
 export function spotOn(s: State): { x: number; y: number } { const b = s.board, n = b.nodes.length, a = n * 2.4, r = 70 + 26 * Math.sqrt(n) * 2; let x = Math.cos(a) * r - b.x, y = Math.sin(a) * r * .7 - b.y; for (let i = 0; i < 40 && b.nodes.some((q) => Math.abs(q.x - x) < 150 && Math.abs(q.y - y) < 150); i++) { const t = a + i * .9, q = r + i * 34; x = Math.cos(t) * q - b.x; y = Math.sin(t) * q * .7 - b.y; } return { x, y }; }
@@ -97,18 +104,18 @@ export function PickOverlay() {
   if (!p) return null; const max = p.max ?? 99, all: Record<string, string[]> = { ev: Object.keys(s.ev).map((x) => 'ev:' + x).reverse(), st: Object.keys(s.st).map((x) => 'st:' + x).reverse(), cap: Object.keys(s.caps).map((x) => 'cap:' + x).reverse() };
   const tog = (k: string) => { play('tap'); if (max === 1) { p.done([k]); return; } setSel((x) => (x.includes(k) ? x.filter((y) => y !== k) : x.length < max ? [...x, k] : x)); }; const f = (k: string) => { const l = look(c, s, k); return !q || (l.name + l.sub).toLowerCase().includes(q.toLowerCase()); };
   const xs = (all[tab] ?? []).filter(f); void I;
-  return <div className="over pickover" role="dialog" aria-label={p.title}><div className="picker"><header><div><h2>{p.title}</h2>{p.note && <p>{p.note}</p>}</div><input type="search" placeholder="Find" value={q} onChange={(e) => setQ(e.target.value)} /><button className="x" onClick={() => p.done(null)} aria-label="Close"><Icon n="close" /></button></header>
+  return <Layer cls="pickover" label={p.title} close={() => p.done(null)}><div className="picker"><header><div><h2>{p.title}</h2>{p.note && <p>{p.note}</p>}</div><input type="search" placeholder="Find" value={q} onChange={(e) => setQ(e.target.value)} /><button className="x" onClick={() => p.done(null)} aria-label="Close"><Icon n="close" /></button></header>
     {kinds.length > 1 && <div className="tabs">{kinds.map((k) => <button key={k} className={cx(tab === k && 'on')} onClick={() => setTab(k)}>{{ ev: 'Evidence', st: 'Statements', cap: 'Camera frames' }[k]} <i>{all[k].length}</i></button>)}</div>}
     <div className={cx('grid', tab)}>{xs.map((k) => <Thumb key={k} k={k} sel={sel.includes(k)} on={() => tog(k)} />)}{!xs.length && <p className="none">{tab === 'cap' ? 'You haven’t captured any frames. Watch a recording, and press Capture when you see something.' : tab === 'st' ? 'Nobody has told you anything you could use here yet.' : 'Nothing matches.'}</p>}</div>
-    {max > 1 && <footer><span>{sel.length} chosen{max < 99 && ` of ${max}`}</span><Btn kind="main" on={() => p.done(sel)} off={sel.length < (p.min ?? 0)}>{p.ok ?? 'Use these'}</Btn></footer>}</div></div>;
+    {max > 1 && <footer><span>{sel.length} chosen{max < 99 && ` of ${max}`}</span><Btn kind="main" on={() => p.done(sel)} off={sel.length < (p.min ?? 0)}>{p.ok ?? 'Use these'}</Btn></footer>}</div></Layer>;
 }
 
 // ---------------------------------------------------------------- small talk from the game
 export function Dialogs() {
   const { asking, toasts, drop, newer, takeNewer } = useOverlays(), { go } = useGame();
   return <><div className="toasts" aria-live="polite">{toasts.map((t) => <button key={t.id} className={cx('toast', t.kind)} onClick={() => { drop(t.id); if (t.go) go(t.go.to, t.go.a, t.go.b); }}><b>{t.title}</b>{t.text && <span>{t.text}</span>}</button>)}</div>
-    {asking && <div className="over"><div className="dialog" role="alertdialog" aria-label={asking.title}><h2>{asking.title}</h2>{asking.text && <p>{asking.text}</p>}<div className="row">{asking.no !== '' && <Btn on={() => asking.done(false)}>{asking.no ?? 'Cancel'}</Btn>}<Btn kind="main" on={() => asking.done(true)}>{asking.yes}</Btn></div></div></div>}
-    {newer && <div className="over"><div className="dialog" role="alertdialog"><h2>This case is further on somewhere else</h2><p>Another tab or window has saved a newer version, and I haven’t written over it. Which one do you want to keep?</p><div className="row"><Btn on={() => takeNewer(false)}>Keep what’s on this screen</Btn><Btn kind="main" on={() => takeNewer(true)}>Open the newer one</Btn></div></div></div>}</>;
+    {asking && <Layer label={asking.title} close={() => asking.done(false)}><div className="dialog"><h2>{asking.title}</h2>{asking.text && <p>{asking.text}</p>}<div className="row">{asking.no !== '' && <Btn on={() => asking.done(false)}>{asking.no ?? 'Cancel'}</Btn>}<Btn kind="main" on={() => asking.done(true)}>{asking.yes}</Btn></div></div></Layer>}
+    {newer && <Layer label="A newer save exists"><div className="dialog"><h2>This case is further on somewhere else</h2><p>Another tab or window has saved a newer version, and I haven’t written over it. Which one do you want to keep?</p><div className="row"><Btn on={() => takeNewer(false)}>Keep what’s on this screen</Btn><Btn kind="main" on={() => takeNewer(true)}>Open the newer one</Btn></div></div></Layer>}</>;
 }
 /** Every full screen that isn’t the office sits on the desk like this. */
 export const Desk = ({ title, sub, right, children, cls }: { title: string; sub?: ReactNode; right?: ReactNode; children: ReactNode; cls?: string }) => { const { back } = useGame(); return <section className={cx('desk', cls)}><header className="dh"><Btn icon="back" title="Back" on={back} /><div><h1>{title}</h1>{sub && <p>{sub}</p>}</div><div className="dr">{right}</div></header><div className="db">{children}</div></section>; };
