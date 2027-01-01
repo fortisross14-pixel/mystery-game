@@ -61,7 +61,7 @@ export const coach: Coach[] = [
   { id: 'shop', cond: 'loc:shop', until: { any: ['iv:norah', 'fl:shopcam'] }, text: 'We’ve got the name of a shop. Let’s see who bought that tin.', go: ['map'], say: 'Open the map' },
   { id: 'rec', cond: { any: ['fl:shopcam', 'st:norah_who'] }, until: 'req:garcam', text: 'There’s a camera in that shop. Records can get Monday’s recording for us.', go: ['lab', 'ask'], say: 'Ask Records' },
   { id: 'wait', cond: ['req:garcam', { not: 'cctv:garcam' }], until: 'cctv:garcam', text: 'The recording will take an hour. We could go and talk to Hugh Pellow at the station, or ring somebody.', go: ['people'], say: 'See who’s where' },
-  { id: 'watch', cond: 'cctv:garcam', until: { any: ['mk:g_buyer'] }, text: 'The recording’s here. When you see something useful, stop it and keep the frame. Then it’s evidence.', go: ['tapes'], say: 'Watch it' },
+  { id: 'watch', cond: 'cctv:garcam', until: { any: ['mk:g_buyer'] }, text: 'The recording’s here. When you see something useful, stop it and tap Capture. Then it’s evidence.', go: ['tapes'], say: 'Watch it' },
   { id: 'ask', cond: 'mk:g_buyer', until: 'fl:consulted', text: 'Put that on the board too. Then ask me how it looks. I’ll tell you roughly how strong I think we are.', go: ['board'], say: 'Open the board' },
   { id: 'charge', cond: 'fl:consulted', until: 'fl:returned', text: 'Over 95%, we win. Between 80 and 95, we probably do. Under 65, we lose. Keep going until you’re happy, or we run out of day.', go: ['board'], say: 'Open the board' },
 ];
