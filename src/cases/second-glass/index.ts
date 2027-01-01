@@ -1,5 +1,5 @@
 import type { CaseFile } from '../../engine/types';
-import spots from './spots.json';
+import spots from '../spots.json';
 import { people } from './people';
 import { statements } from './statements';
 import { locations, roads } from './locations';
