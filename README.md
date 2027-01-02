@@ -11,6 +11,8 @@ The last three take about 30 to 40 minutes each.
 
 ## How a case is won
 
+Everybody starts with The Tuesday Game, a short case that teaches the controls and the board. The others open once it has been finished, won or lost.
+
 You make your detective, and your sergeant briefs you: three questions, one hour. Then it's up to you. Put what you find on the board, under a suspect's motive, means or opportunity. Each clue is worth something there, and some are worth far more than others. The game never shows the number while you play, but your sergeant will give you a rough range.
 
 | Strength when you charge someone | What happens |

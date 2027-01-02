@@ -55,12 +55,15 @@ export const SOLVED = ['full', 'lesser'];
 /** Once you know what happened, playing again is off the record. */
 export const knows = (p: Profile, id: string) => !!p.told?.includes(id) || p.closed.some((x) => x.caseId === id && SOLVED.includes(x.outcome));
 export const tell = (p: Profile, id: string): Profile => (knows(p, id) ? p : { ...p, rev: p.rev + 1, told: [...(p.told ?? []), id] });
-export interface Shelf { id: string; state: 'new' | 'cold' | 'ready' | 'solved' | 'told'; left: number; tries: number; best?: Closed }
-export function library(p: Profile, ids: string[]): Shelf[] {
+export interface Shelf { id: string; state: 'new' | 'cold' | 'ready' | 'solved' | 'told' | 'locked'; left: number; tries: number; best?: Closed }
+/** `first` is the case everybody plays before the others open. Won or lost, finishing it once is enough. */
+export function library(p: Profile, ids: string[], first?: string): Shelf[] {
+  const shut = !!first && ids.includes(first) && !p.told?.includes(first) && !p.closed.some((x) => x.caseId === first);
   const out = ids.map((id): Shelf => {
     const mine = p.closed.filter((x) => x.caseId === id), best = [...mine].sort((a, b) => b.total - a.total)[0], tries = mine.length;
     if (mine.some((x) => SOLVED.includes(x.outcome))) return { id, state: 'solved', left: 0, tries, best };
     if (p.told?.includes(id)) return { id, state: 'told', left: 0, tries, best };
+    if (shut && id !== first) return { id, state: 'locked', left: 0, tries, best };
     if (!tries) return { id, state: 'new', left: 0, tries };
     const left = Math.max(0, COOL - p.closed.slice(0, p.closed.findIndex((x) => x.caseId === id)).length);
     return { id, state: left ? 'cold' : 'ready', left, tries, best };
