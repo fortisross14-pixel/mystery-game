@@ -25,7 +25,7 @@ const KINDS = [['ev', 'Evidence'], ['st', 'Statements'], ['cap', 'Footage']] as 
 function Suspects({ put: putK, first }: { put?: string; first?: string }) {
   const { c, s, edit, put, run, open, go, say } = useGame(), sus = suspects(c, s), [who, setWho] = useState(first ?? s.view?.who ?? sus[0]?.id), p = sus.find((x) => x.id === who) ?? sus[0];
   const [held, setHeld] = useState<Held | null>(putK ? { k: putK } : null), [all, setAll] = useState(false), [kind, setKind] = useState<'ev' | 'st' | 'cap'>((putK?.split(':')[0] as 'ev') ?? 'ev'), [every, setEvery] = useState(false), [drag, setDrag] = useState<{ x: number; y: number; over?: Cat } | null>(null), st = useRef<{ k: Held; x: number; y: number; on: boolean; id: number } | null>(null), skip = useRef(false);
-  if (!p) return <div className="corkb empty"><p>Nobody to suspect yet. Once something points at a person, their photograph goes up here. Until then, there’s the wall.</p></div>;
+  if (!p) return <div className="corkb empty"><p>Nobody to suspect yet.{c.coach && ' Once something points at a person, their photograph goes up here. Until then, there’s the wall.'}</p></div>;
   const on = (k: Key) => CATS.filter((q) => filed(s, p.id, q).includes(k)), keys: Record<string, Key[]> = { ev: Object.keys(s.ev).map((x) => 'ev:' + x).reverse(), st: Object.keys(s.st).map((x) => 'st:' + x).reverse(), cap: Object.keys(s.caps).map((x) => 'cap:' + x).reverse() }, left = (k: string) => keys[k].filter((x) => !on(x).length), xs = every ? keys[kind] : left(kind);
   const drop = (h: Held, cat: Cat) => {
     if (h.from === cat) { setHeld(null); return; } const x = clone(s), whos = all && !h.from ? sus.map((q) => q.id) : [p.id];
