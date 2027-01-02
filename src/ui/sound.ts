@@ -16,7 +16,7 @@ export function wake() { if (!set?.sound) return; if (boot() && ac!.state === 's
 export function hush() { void ac?.suspend(); }
 function burst(t: number, len: number, freq: number, q: number, vol: number, type: BiquadFilterType = 'bandpass', to = fx) { const s = ac!.createBufferSource(); s.buffer = noise; const f = ac!.createBiquadFilter(); f.type = type; f.frequency.value = freq; f.Q.value = q; const g = ac!.createGain(); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + Math.min(.01, len / 4)); g.gain.exponentialRampToValueAtTime(.0001, t + len); s.connect(f).connect(g).connect(to); s.start(t, Math.random() * 2, len + .05); }
 function tone(t: number, len: number, freq: number, vol: number, type: OscillatorType = 'sine', to = fx, att = .01) { const o = ac!.createOscillator(); o.type = type; o.frequency.value = freq; const g = ac!.createGain(); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + att); g.gain.exponentialRampToValueAtTime(.0001, t + len); o.connect(g).connect(to); o.start(t); o.stop(t + len + .05); return o; }
-export type Fx = 'paper' | 'tap' | 'shutter' | 'bag' | 'pin' | 'string' | 'phone' | 'dial' | 'click' | 'stamp' | 'door' | 'result' | 'hit' | 'tape';
+export type Fx = 'paper' | 'tap' | 'shutter' | 'bag' | 'pin' | 'string' | 'phone' | 'dial' | 'click' | 'stamp' | 'door' | 'result' | 'hit' | 'tape' | 'found' | 'person';
 export function play(k: Fx) {
   if (!set?.sound || !boot() || ac!.state !== 'running') return; const t = now() + .005;
   switch (k) {
@@ -33,6 +33,8 @@ export function play(k: Fx) {
     case 'door': tone(t, .22, 74, .5); burst(t, .15, 260, 1, .5); burst(t + .05, .04, 2100, 3, .2); break;
     case 'result': tone(t, 1.4, 392, .07, 'sine', fx, .03); tone(t + .14, 1.6, 523.3, .06, 'sine', fx, .03); break;
     case 'hit': tone(t, 2.6, 55, .55, 'sine', fx, .02); tone(t, 1.8, 82.4, .2, 'triangle', fx, .02); burst(t, .5, 180, .7, .3, 'lowpass'); break;
+    case 'found': burst(t, .03, 2600, 1.4, .4); burst(t + .06, .05, 1500, 1.2, .3); tone(t + .1, 1.1, 587.3, .07, 'sine', fx, .02); tone(t + .2, 1.5, 880, .06, 'sine', fx, .02); tone(t + .1, .5, 73.4, .25, 'sine', fx, .02); break;
+    case 'person': tone(t, 2.2, 65.4, .5, 'sine', fx, .02); tone(t + .05, 1.9, 98, .2, 'triangle', fx, .02); tone(t + .32, 1.6, 311.1, .07, 'sine', fx, .05); tone(t + .5, 1.8, 392, .06, 'sine', fx, .05); burst(t, .3, 220, .8, .25, 'lowpass'); break;
     case 'tape': burst(t, .25, 1100, 5, .1); break;
   }
 }

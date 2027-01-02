@@ -64,7 +64,7 @@ export function GameProvider({ c, start, profile, setProfile, quit, children }: 
   const pick = useCallback((o: PickOpts) => new Promise<string[] | null>((ok) => setPick({ ...o, done: (v) => { setPick(null); ok(v); } })), []);
 
   const prR = useRef(profile); prR.current = profile;
-  const notice = useCallback((a: State, b: State) => { const k = b.inbox.length - a.inbox.length; if (k > 0) { play('result'); for (const m of b.inbox.slice(0, Math.min(2, k)).reverse().map((q) => ({ ...q, text: addressed(prR.current, q.text) }))) say({ title: m.title, text: m.text.length > 120 ? m.text.slice(0, m.text.lastIndexOf(' ', 116)) + '…' : m.text, go: { to: 'inbox' } }); } }, [say]);
+  const notice = useCallback((a: State, b: State) => { const k = b.inbox.length - a.inbox.length; if (k > 0) { play('result'); const shown = (b.news?.length ?? 0) > (a.news?.length ?? 0); /* what's new gets its own moment; the rest is a line in the corner */ for (const m of b.inbox.slice(0, Math.min(2, k)).filter((q) => !(shown && q.ev?.length)).reverse().map((q) => ({ ...q, text: addressed(prR.current, q.text) }))) say({ title: m.title, text: m.text.length > 120 ? m.text.slice(0, m.text.lastIndexOf(' ', 116)) + '…' : m.text, go: { to: 'inbox' } }); } }, [say]);
   const run = useCallback<Game['run']>(async (min, f, o) => {
     const cur = ref.current; if (cur.result) { say({ title: 'This case is closed', text: 'You can still look through everything.' }); return null; } const why = min ? blocked(cur, min) : null; if (why) { play('tap'); say({ title: why, kind: 'bad', go: /End the day/.test(why) ? { to: 'night' } : /deadline/.test(why) ? { to: 'submit' } : undefined }); return null; }
     let base = cur;

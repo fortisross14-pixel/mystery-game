@@ -18,6 +18,8 @@ import { People, Talk } from './people';
 import { Ask3, Calendar, CaseFilePage, Evidence, Iris, Lab, Morning, Night, Notes, Phone, Record } from './desk';
 import { Board } from './suspects';
 import { Coach } from './coach';
+import { Reveal } from './reveal';
+import { useKeys } from './wide';
 import { Tapes } from './tapes';
 import { Timeline } from './timeline';
 import { End, Submit } from './submit';
@@ -36,11 +38,13 @@ export function App() {
   return <GameProvider key={game.created + ':' + game.rev} c={withHelper(caseOf(game.caseId), game.helper, prof.det?.help)} start={game} profile={prof} setProfile={setProfile} quit={() => setGame(null)}>{brief ? <Briefing done={() => setBrief(false)} /> : <Shell />}<ItemOverlay /><PickOverlay /><Dialogs /></GameProvider>;
 }
 function Shell() {
-  const { c, nav, set, s, go } = useGame(), [b3, setB3] = useState(() => briefing(c, s)), t = s.result && nav.to === 'office' ? 'end' : s.talking ? 'talk' : nav.to, full = ['night', 'morning', 'end', 'talk'].includes(t);
+  const { c, nav, set, s, go, back } = useGame(), [b3, setB3] = useState(() => briefing(c, s)), t = s.result && nav.to === 'office' ? 'end' : s.talking ? 'talk' : nav.to, full = ['night', 'morning', 'end', 'talk'].includes(t);
+  const escR = useRef<() => void>(() => undefined); useKeys((k) => { if (k !== 'Escape') return; escR.current(); return true; }, 0);
   const V = { office: Office, scene: Scene, map: MapView, people: People, talk: Talk, evidence: Evidence, lab: Lab, inbox: Lab, phone: Phone, calendar: Calendar, notes: Notes, case: CaseFilePage, iris: Iris, night: Night, morning: Morning, record: Record, board: Board, tapes: Tapes, timeline: Timeline, submit: Submit, end: End, options: Options, help: Help }[t] ?? Office;
   if (b3 && !s.result) return <main className="shell full"><div className="view"><Guard out={() => setB3(false)}><Ask3 done={() => setB3(false)} /></Guard></div></main>;
+  const esc = () => { if (nav.to !== 'office' && !full) back(); }; escR.current = esc;
   const key = ['people', 'tapes', 'office', 'talk', 'end'].includes(t) ? t : t === 'board' ? `${t}/${nav.a === 'put' ? nav.b : nav.a ?? ''}` : `${t}/${nav.a ?? ''}/${nav.b ?? ''}`;
-  return <main className={cx('shell', set.bar && !full && 'hasbar', full && 'full')}>{!full && <TopBar />}<div className="view"><Guard key={key} out={() => go(t === 'office' ? 'map' : 'office')}><V /></Guard></div>{!full && <Coach />}{set.bar && !full && <NavBar />}</main>;
+  return <main className={cx('shell', set.bar && !full && 'hasbar', full && 'full')}>{!full && <TopBar />}<div className="view"><Guard key={key} out={() => go(t === 'office' ? 'map' : 'office')}><V /></Guard></div>{!full && <Coach />}{set.bar && !full && <NavBar />}<Reveal /></main>;
 }
 function Briefing({ done }: { done: () => void }) {
   const { c, set, you } = useGame(), [n, setN] = useState(0), b = c.briefing[n]; useEffect(() => snd.ambience('film'), []);

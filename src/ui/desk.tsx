@@ -1,13 +1,14 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { Request } from '../engine/types';
 import { deptName, helper, capacity, deadline, endDay, has, phone, request, requestState, running, warrant, isLate, extend, suspects, advance, settle, clone, bump } from '../engine/engine';
-import { ASK_MIN, BRIEF_MIN, askBrief, consult } from '../engine/evaluate';
+import { ASK_MIN, BRIEF_MAX, BRIEF_MIN, askBrief, consult } from '../engine/evaluate';
 import { DAY, T, clock, dayOf, dayName, dur, stamp } from '../engine/time';
 import { FROM, commendations, lookPic, rank, reputation, standing, RANKS } from '../engine/career';
 import { Btn, Cost, Desk, Face, Icon, Sheet, Thumb, cx } from './bits';
 import { look } from './keys';
 import { art } from './art';
 import { useGame } from './store';
+import { press, useKeys } from './wide';
 import { ambience, play } from './sound';
 
 export const leadsOf = (c: ReturnType<typeof useGame>['c'], s: ReturnType<typeof useGame>['s']) => c.leads.filter((l) => has(c, s, [l.cond]) && !(l.until && has(c, s, [l.until])));
@@ -62,7 +63,7 @@ export function Calendar() {
 export function Notes() { const { s, edit } = useGame(); useEffect(() => ambience('office'), []); return <Desk title="Notebook" sub="Nobody else reads this"><textarea className="nbook" value={s.notes} placeholder={'What doesn’t make sense?'} onChange={(e) => edit((x) => { x.notes = e.target.value; })} spellCheck={false} /></Desk>; }
 export function CaseFilePage() {
   const { c, s, I, open, go } = useGame(), v = I.pe.get(c.about.who)!, ls = leadsOf(c, s), first = (c.begin.ev ?? []); useEffect(() => ambience('office'), []);
-  return <Desk title={`Case ${c.no}: ${c.title}`} sub={c.ref} cls="casedesk"><div className="folder"><div className="fl"><Face id={v.portrait} /><h2>{v.name}</h2><p>{v.job}. {v.age}. {c.about.line}</p><div className="grid mini">{first.map((e) => <Thumb key={e} k={'ev:' + e} on={() => open('ev:' + e)} />)}</div></div>
+  return <Desk title={`Case ${c.no}: ${c.title}`} sub={c.ref} cls="casedesk"><div className="folder"><div className="fl"><button className="vic" onClick={() => go('people', v.id)}><Face id={v.portrait} /><h2>{v.name}</h2></button><p>{v.job}. {v.age}. {c.about.line}</p><div className="grid mini">{first.map((e) => <Thumb key={e} k={'ev:' + e} on={() => open('ev:' + e)} />)}</div></div>
     <div className="fr"><h2>Open questions</h2><ul className="leads">{ls.map((l) => <li key={l.id}>{l.text}</li>)}{!ls.length && <li>None that you’ve written down.</li>}</ul><div className="row"><Btn icon="board" on={() => go('board')}>The board</Btn><Btn kind="red" on={() => go('submit')}>Submit the case</Btn></div></div></div>{void I}</Desk>;
 }
 const HINT_MIN = 10;
@@ -79,15 +80,19 @@ export function Iris() {
     {mode === 'where' && h && <blockquote>“If it were me, I’d go back to this. {h.l2}”</blockquote>}{mode === 'blunt' && h && <blockquote>“All right. {h.l3}”</blockquote>}{(mode === 'where' || mode === 'blunt') && !h && <blockquote>“I’ve nothing to add. You’re ahead of me.”</blockquote>}
     <div className="row"><Btn kind={mode === 'hi' ? 'main' : undefined} on={() => setMode('case')}>How do you see the case?</Btn><Btn on={() => setMode('open')}>What haven’t we answered?</Btn><Btn on={() => use(2)}>Where would you look? {h && !(`${h.id}:2` in s.hinted) && <Cost min={HINT_MIN} />}</Btn>{mode === 'where' && h && <Btn on={() => use(3)}>Be blunt {!(`${h.id}:3` in s.hinted) && <Cost min={HINT_MIN} />}</Btn>}{(mode === 'where' || mode === 'blunt') && hs.length > 1 && <Btn kind="quiet" on={() => { setI(i + 1); setMode('hi'); }}>Something else</Btn>}<Btn icon="lab" on={() => go('lab', 'ask')}>A job for you</Btn></div></div></div></Desk>;
 }
-/** The first hour. Three questions, and then you're on your own. */
+/** The first hour: hello, the story so far, and then ten questions with time for three. */
 export function Ask3({ done }: { done: () => void }) {
-  const { c, s, I, run, you } = useGame(), p = I.pe.get('iris')!, got = s.brief ?? [], left = c.ask3.filter((q) => !got.includes(q.id)), end = useRef<HTMLDivElement>(null); useEffect(() => ambience('talk'), []); useEffect(() => { end.current?.scrollIntoView({ block: 'end' }); }, [got.length]);
+  const { c, s, I, run, you, set } = useGame(), p = I.pe.get('iris')!, got = (s.brief ?? []).filter((id) => c.ask3.some((q) => q.id === id)), left = BRIEF_MAX - (s.brief?.length ?? 0), [said, setSaid] = useState(got.length ? 99 : -1), end = useRef<HTMLDivElement>(null), ready = said >= c.intro.length;
+  useEffect(() => ambience('talk'), []); useEffect(() => { end.current?.scrollIntoView({ block: 'end', behavior: set.calm ? 'auto' : 'smooth' }); }, [got.length, said]);
+  useEffect(() => { if (said < 0 || ready) return; const id = window.setTimeout(() => setSaid(said + 1), set.calm ? 0 : said === 0 ? 350 : 900 + c.intro[said - 1].length * 14); return () => clearTimeout(id); }, [said]);
+  const ask = (id: string) => void run(BRIEF_MIN, (x) => askBrief(c, x, id), { quiet: true }).then((x) => x && play('tap')), start = () => { play('tap'); setSaid(0); };
+  useKeys((k) => { if (said < 0) return k === 'Enter' || k === '1' ? (start(), true) : false; if (!ready) { if (k === 'Enter' || k === ' ') { setSaid(99); return true; } return false; } if (left > 0 && /^[0-9]$/.test(k)) return press('.ask3 .q', k === '0' ? 9 : +k - 1); if (!left && k === 'Enter') { done(); return true; } });
+  const won = (id: string) => { const e = c.ask3.find((q) => q.id === id)!.eff; return [...(e?.ev ?? []).map((x) => I.ev.get(x)!.name), ...(e?.cctv ?? []).map((x) => I.cctv.get(x)!.name), ...(e?.loc ?? []).map((x) => I.loc.get(x)!.name), ...(e?.pe ?? []).map((x) => I.pe.get(x)!.name)]; };
   return <section className="talk ask3"><img className="tbg" src={art(I.loc.get(c.startLoc)!.views[0].img)} alt="" /><div className="who"><Face id={p.portrait} /><div><h1>{p.name}</h1><p>{p.role}</p></div></div>
-    <div className="script"><div className="lines"><div className="ln them"><p>{you('“Detective. Ask me what you like, then it’s yours.”')}</p></div>{got.map((id) => { const q = c.ask3.find((x) => x.id === id)!; return <div key={id} className="lines sub"><div className="ln you"><p>{q.q}</p></div>{q.a.map((a) => <div key={a} className="ln them"><p>{you(a)}</p></div>)}</div>; })}<div ref={end} /></div></div>
-    <div className="asks"><p className="soft">{left.length ? `${clock(s.now)}. ${left.length === 1 ? 'One question' : left.length === 2 ? 'Two questions' : 'Three questions'} before you start, twenty minutes each.` : `${clock(s.now)}. That’s all there is. The rest is up to you.`}</p><div className="qs">{left.map((q) => <button key={q.id} className="q" onClick={() => void run(BRIEF_MIN, (x) => askBrief(c, x, q.id), { quiet: true }).then((x) => x && play('tap'))}>{q.q}</button>)}</div>{!left.length && <div className="row"><Btn kind="main" on={done}>Get to work</Btn></div>}</div></section>;
+    <div className="script" onClick={() => said >= 0 && !ready && setSaid(99)}><div className="lines"><div className="ln them"><p>Hello, boss.</p></div>{said >= 0 && <div className="ln you"><p>Tell me what we have.</p></div>}{c.intro.slice(0, Math.max(0, said)).map((a) => <div key={a} className="ln them"><p>{you(a)}</p></div>)}{said >= 0 && !ready && <div className="ln wait"><i /><i /><i /></div>}
+      {got.map((id) => { const q = c.ask3.find((x) => x.id === id)!, w = won(id); return <div key={id} className="lines sub"><div className="ln you"><p>{q.q}</p></div>{q.a.map((a) => <div key={a} className="ln them"><p>{you(a)}</p></div>)}{w.length > 0 && <p className="gain">{w.map((x) => <span key={x}>{x}</span>)}</p>}</div>; })}{!left && <div className="ln them"><p>{you(c.meet.text)}</p></div>}<div ref={end} /></div></div>
+    <div className={cx('asks', !left && 'done')}>{said < 0 ? <><p className="soft">{clock(s.now)}</p><div className="row"><Btn kind="main" on={start}>Tell me what we have</Btn></div></> : !ready ? <p className="soft">{clock(s.now)}</p> : left > 0 ? <><p className="askn"><b>{left === 3 ? 'You have time for three questions' : left === 2 ? 'Two questions left' : 'One question left'}</b><span>{clock(s.now)}. Twenty minutes each. Anything you don’t ask, you’ll have to find out for yourself.</span></p><div className="qs">{c.ask3.map((q, i) => <button key={q.id} className="q" disabled={got.includes(q.id)} onClick={() => ask(q.id)}><kbd>{(i + 1) % 10}</kbd>{q.q}</button>)}</div></> : <><p className="soft">{clock(s.now)}. That’s the hour gone. The rest is up to you.</p><div className="row"><Btn kind="main" on={done}>Get to work</Btn></div></>}</div></section>;
 }
-
-// ---------------------------------------------------------------- the end of the day
 export function Night() {
   const { c, s, I, run: _r, put, go, open, edit } = useGame(), [focus, setF] = useState(s.focus ?? ''), [going, setGoing] = useState(false), d0 = (dayOf(s.now) - 1) * DAY, got = Object.keys(s.ev).filter((e) => s.ev[e].t >= d0), res = s.reqs.filter((r) => r.done && r.due >= d0), out = s.reqs.filter((r) => !r.done), ls = leadsOf(c, s), free = (['lab', 'records', 'assistant'] as const).filter((d) => running(c, s, d).length < capacity(s, d) && c.requests.some((r) => r.dept === d && requestState(c, s, r) === 'open')), left = s.relaxed ? null : s.days - dayOf(s.now), soon = [...c.footage.filter((f) => f.expires && f.loc in s.places && !(f.id in s.cctv) && T(f.expires) > s.now).map((f) => `${f.name} is wiped ${stamp(T(f.expires!))}.`)]; void _r; void edit; useEffect(() => ambience('office'), []);
   const name = (id: string) => I.req.get(id)!.name;

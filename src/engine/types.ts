@@ -136,7 +136,7 @@ export interface State {
   reqs: { id: string; start: number; due: number; done?: boolean }[];
   iv: Record<string, IV>; talking?: { who: string; topic?: string };
   caps: Record<string, Cap>; offset: Record<string, number>; bookmarks: { src: string; seg: string; frame: number; text: string }[]; watched: Record<string, number>;
-  board: { nodes: BNode[]; links: BLink[]; x: number; y: number; z: number };
+  board: { nodes: BNode[]; links: BLink[]; x: number; y: number; z: number; /** the suspects have been given their places on the big board */ laid?: boolean };
   tl: TLEntry[]; hyps: Hyp[]; files: Record<string, Record<string, Key[]>>; notes: string; notes2: { id: string; t: number; text: string }[];
   inbox: Inbox[]; fired: Record<string, number>; insights: Record<string, number>; hints: number; hinted: Record<string, number>;
   extended?: boolean; focus?: string; spent: Record<string, number>;

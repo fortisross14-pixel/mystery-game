@@ -1,12 +1,13 @@
 import { useEffect, useRef, useState, type CSSProperties, type KeyboardEvent as KE, type PointerEvent as PE, type ReactNode } from 'react';
 import type { Doc, DocBlock, State } from '../engine/types';
-import { capacity, has, request, requestState, running, deptName } from '../engine/engine';
+import { bump, capacity, clone, has, readUp, request, requestState, running, deptName } from '../engine/engine';
 import { KIND } from '../engine/timeline';
 import { clock, dur, stamp, weekday } from '../engine/time';
 import { art, face } from './art';
 import { look, frameTime, type Look } from './keys';
 import { useGame, useOverlays } from './store';
 import { play } from './sound';
+import { useWide } from './wide';
 import { clockS } from '../engine/time';
 
 export const cx = (...a: (string | false | undefined | null)[]) => a.filter(Boolean).join(' ');
@@ -65,8 +66,8 @@ function Visual({ k, big }: { k: string; big?: boolean }) {
   void big; return null;
 }
 export function ItemOverlay() {
-  const g = useGame(), { c, s, I, run, edit, pick, go, say } = g, { item, close } = useOverlays(), [other, setOther] = useState<string | null>(null);
-  useEffect(() => { setOther(null); if (item?.startsWith('ev:') && s.ev[item.slice(3)]?.fresh) edit((x) => { x.ev[item.slice(3)].fresh = false; }); }, [item]);
+  const g = useGame(), wide = useWide(), { c, s, I, run, edit, put, pick, go, say } = g, { item, close } = useOverlays(), [other, setOther] = useState<string | null>(null);
+  useEffect(() => { setOther(null); if (!item?.startsWith('ev:')) return; const i = item.slice(3), y = readUp(c, s, i); if (y === s && !s.ev[i]?.fresh) return; const x = clone(y); if (x.ev[i]) x.ev[i].fresh = false; x.news = x.news?.filter((k) => k !== item); put(bump(x)); }, [item]);
   if (!item) return null; const k = item, id = k.slice(k.indexOf(':') + 1), l = look(c, s, k), e = k.startsWith('ev:') ? I.ev.get(id)! : null, cap = k.startsWith('cap:') ? s.caps[id] : null, st = k.startsWith('st:') ? I.st.get(id)! : null;
   const reqs = e ? c.requests.filter((r) => r.about?.includes(id) && requestState(c, s, r) !== 'hidden') : [], pinned = s.board.nodes.some((n) => n.ref === k), times = e?.times ?? st?.times ?? [];
   const pin = () => { edit((x) => { x.board.nodes.push({ id: 'n' + x.rev, kind: e ? 'evidence' : cap ? 'frame' : 'statement', ref: k, ...spotOn(x), r: ((x.rev * 37) % 7) - 3 }); }); play('pin'); say({ title: 'Pinned to the wall' }); };
@@ -83,7 +84,7 @@ export function ItemOverlay() {
       {st && <p className="kindline"><Cert k="claim" /> It’s what they told you. It isn’t proof.</p>}
       {cap && <><dl className="facts"><div><dt>Camera</dt><dd>{I.cctv.get(cap.src)!.name}</dd></div><div><dt>Clock shows</dt><dd>{weekday(frameTime(c, cap.src, cap.seg, cap.frame))} {clockS(frameTime(c, cap.src, cap.seg, cap.frame))}</dd></div></dl><label className="fld"><span>Your caption</span><input value={cap.text} maxLength={80} placeholder="What do you see?" onChange={(ev) => edit((x) => { x.caps[id].text = ev.target.value; })} /></label></>}
       {times.length > 0 && <ul className="times">{times.map((t, i) => <li key={i}><Cert k={t.kind} /><b>{clock(t.from)}{t.to ? `–${clock(t.to)}` : ''}</b> {I.pe.get(t.who)?.name.split(' ')[0]}: {t.label}</li>)}</ul>}
-      <div className="row"><Btn icon="board" kind="main" on={file}>Put it on the board</Btn>{!pinned && <Btn icon="pin" on={pin}>Pin to the wall</Btn>}{pinned && <Btn icon="pin" on={() => { close(); go('board', 'wall'); }}>On the wall</Btn>}<Btn icon="split" on={compare}>{other ? 'Put it away' : 'Compare'}</Btn>{times.length > 0 && <Btn icon="timeline" off={onTl} on={toTl}>{onTl ? 'On the timeline' : 'To timeline'}</Btn>}{cap && <Btn icon="tapes" on={() => { close(); go('tapes', cap.src, `${cap.seg}:${cap.frame}`); }}>Open the recording</Btn>}</div>
+      <div className="row"><Btn icon="board" kind="main" on={file}>Put it on the board</Btn>{!wide && !pinned && <Btn icon="pin" on={pin}>Pin to the wall</Btn>}{!wide && pinned && <Btn icon="pin" on={() => { close(); go('board', 'wall'); }}>On the wall</Btn>}<Btn icon="split" on={compare}>{other ? 'Put it away' : 'Compare'}</Btn>{times.length > 0 && <Btn icon="timeline" off={onTl} on={toTl}>{onTl ? 'On the timeline' : 'To timeline'}</Btn>}{cap && <Btn icon="tapes" on={() => { close(); go('tapes', cap.src, `${cap.seg}:${cap.frame}`); }}>Open the recording</Btn>}</div>
       {reqs.length > 0 && <section className="exams"><h3>Examinations</h3>{reqs.map((r) => { const q = requestState(c, s, r), full = running(c, s, r.dept).length >= capacity(s, r.dept), run_ = s.reqs.find((x) => x.id === r.id); return <div key={r.id} className={cx('exam', q)}><div><b>{r.name}</b><small>{q === 'open' ? full ? `${deptName(c, r.dept)}: no room until something finishes` : `${deptName(c, r.dept)}, ${r.hours} h` : q === 'running' ? `Due ${stamp(run_!.due)}` : q === 'done' ? 'Finished. It’s in your tray.' : 'Too late for this one'}</small></div>{q === 'open' && <Btn off={full} on={() => void run(5, (x) => request(c, x, r.id)).then((x) => x && play('stamp'))}>Send</Btn>}</div>; })}</section>}
       {e && <label className="fld"><span>Your note</span><textarea rows={2} value={s.ev[id].note ?? ''} placeholder="Only you will read this" onChange={(ev) => edit((x) => { x.ev[id].note = ev.target.value; })} /></label>}
     </aside></div></Layer>;

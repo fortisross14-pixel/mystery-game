@@ -5,16 +5,19 @@ import { ASK_MIN, CATN, CATS, consult, filed, locked, place, unplace } from '../
 import { stamp } from '../engine/time';
 import { Btn, Cost, Desk, Face, Icon, Thumb, cx } from './bits';
 import { Wall } from './board';
+import { BigBoard } from './bigboard';
+import { useWide } from './wide';
 import { look } from './keys';
 import { useGame } from './store';
 import { ambience, play } from './sound';
 import { Hyps } from './theory';
 
-const ASK: Record<Cat, string> = { motive: 'Why would they?', means: 'Could they have done it that way?', opportunity: 'Could they have been there?' };
+export const ASK: Record<Cat, string> = { motive: 'Why would they?', means: 'Could they have done it that way?', opportunity: 'Could they have been there?' };
 /** The board: who did it, and what proves it. The wall and the theories are for thinking. */
 export function Board() {
-  const { nav, go } = useGame(), tab = nav.a === 'wall' ? 'wall' : nav.a === 'hyps' ? 'hyps' : 'sus'; useEffect(() => ambience('office'), []);
-  const tabs = <div className="tabs">{([['sus', 'Suspects', undefined], ['wall', 'Wall', 'wall'], ['hyps', 'Theories', 'hyps']] as const).map(([k, l, a]) => <button key={k} className={cx(tab === k && 'on')} onClick={() => go('board', a)}>{l}</button>)}</div>;
+  const { nav, go } = useGame(), wide = useWide(), tab = nav.a === 'wall' ? 'wall' : nav.a === 'hyps' ? 'hyps' : 'sus'; useEffect(() => ambience('office'), []);
+  if (wide && tab !== 'hyps') return <BigBoard key={nav.b ?? nav.a ?? ''} put={nav.a === 'put' ? nav.b : undefined} first={nav.a?.startsWith('file:') ? nav.a.slice(5) : undefined} />;
+  const tabs = <div className="tabs">{([['sus', wide ? 'The board' : 'Suspects', undefined], ['wall', 'Wall', 'wall'], ['hyps', 'Theories', 'hyps']] as const).filter(([k]) => !wide || k !== 'wall').map(([k, l, a]) => <button key={k} className={cx(tab === k && 'on')} onClick={() => go('board', a)}>{l}</button>)}</div>;
   return <Desk title="The board" cls={cx('boardpage', 't-' + tab)} right={tabs}>{tab === 'wall' ? <Wall /> : tab === 'hyps' ? <Hyps /> : <Suspects put={nav.a === 'put' ? nav.b : undefined} first={nav.a?.startsWith('file:') ? nav.a.slice(5) : undefined} />}</Desk>;
 }
 type Held = { k: Key; from?: Cat };

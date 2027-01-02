@@ -7,8 +7,8 @@ import { look } from './keys';
 import { useGame } from './store';
 import { ambience, play } from './sound';
 
-const LABELS = ['Knows', 'Related to', 'Employed by', 'Visited', 'Owns', 'Identified in', 'Supports', 'Contradicts', 'Confirms', 'Had access to', 'Provides an alibi for', 'Financially benefits from', 'Potentially responsible for'];
-const W: Record<NodeKind, [number, number]> = { person: [118, 156], evidence: [138, 138], frame: [176, 138], statement: [186, 118], place: [158, 128], note: [140, 118], question: [140, 118], hypothesis: [186, 110], event: [170, 78] };
+export const LABELS = ['Knows', 'Related to', 'Employed by', 'Visited', 'Owns', 'Identified in', 'Supports', 'Contradicts', 'Confirms', 'Had access to', 'Provides an alibi for', 'Financially benefits from', 'Potentially responsible for'];
+export const W: Record<NodeKind, [number, number]> = { person: [118, 156], evidence: [138, 138], frame: [176, 138], statement: [186, 118], place: [158, 128], note: [140, 118], question: [140, 118], hypothesis: [186, 110], event: [170, 78] };
 type Drag = { k: 'pan'; x: number; y: number; bx: number; by: number } | { k: 'node'; id: string; dx: number; dy: number; sx: number; sy: number; moved: boolean } | { k: 'string'; from: string; x: number; y: number };
 export function Wall() {
   const g = useGame(), { c, s, I, edit, put, pick, open, go, say } = g, box = useRef<HTMLDivElement>(null), [v, setV] = useState({ x: s.board.x, y: s.board.y, z: s.board.z }), vr = useRef(v); vr.current = v;
@@ -65,7 +65,7 @@ export function Wall() {
     {ll && <div className="nbox lkbox"><div className="chips">{LABELS.map((l) => <button key={l} className={cx(ll.label === l && 'on')} onClick={() => edit((x) => { const q = x.board.links.find((y) => y.id === ll.id)!; q.label = q.label === l ? '' : l; })}>{l}</button>)}</div><div className="row"><input value={ll.label} maxLength={40} placeholder="Or write your own" onChange={(e) => edit((x) => { x.board.links.find((y) => y.id === ll.id)!.label = e.target.value; })} /><Btn icon="bin" on={() => { edit((x) => { x.board.links = x.board.links.filter((y) => y.id !== ll.id); }); setLk(null); }}>Cut it</Btn><Btn on={() => setLk(null)}>Done</Btn></div></div>}
   </section>;
 }
-function NodeFace({ n }: { n: BNode }) {
+export function NodeFace({ n }: { n: BNode }) {
   const { c, s } = useGame();
   if (n.ref?.startsWith('hyp:')) { const h = s.hyps.find((x) => x.id === n.ref!.slice(4)); return <p className="ptext">{h ? h.text : 'A theory you threw away'}<small>{h?.status}</small></p>; }
   if (n.ref?.startsWith('tl:')) { const t = s.tl.find((x) => x.id === n.ref!.slice(3)); return <p className="ptext">{t ? <><b>{weekday(t.from).slice(0, 3)} {clock(t.from)}</b> {t.label}</> : 'Taken off the timeline'}</p>; }
