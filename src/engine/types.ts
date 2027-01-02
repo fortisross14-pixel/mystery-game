@@ -92,6 +92,8 @@ export interface Coach { id: string; cond?: Cond; until: Cond; text: string; go?
 export interface Outcome { id: string; title: string; text: string; head: string; sub: string }
 export interface Slide { img: string; text: string; cap?: string; clip?: [string, string]; quote?: [string, string] }
 
+export interface Question { id: string; q: string; a: string[]; kind: 'same' | 'key' | 'quick'; eff?: Effect }
+
 export interface CaseFile {
   id: string; no: string; title: string; concept: string; /** a line for the case list, and its picture */ pitch: string; cover: string; length: string; /** the file number on the folder */ ref: string; /** whose photograph is in the folder, and one line about them */ about: { who: string; line: string }; day1: string; /** weekday of day 1, 0 = Tuesday */ firstDay?: number; days: number;
   /** where things are in each picture, made by the art scripts. Picture, portrait and recording names must be unique across cases. */
@@ -103,7 +105,9 @@ export interface CaseFile {
   events: GameEvent[]; leads: Lead[]; hints: Hint[]; insights: Insight[]; warrants: Warrant[];
   opinions: { cond: Cond; text: string }[];
   proof: Proof; culprit: string; /** an innocent person who can be convicted by somebody who never found out otherwise */ wrongful?: { who: string; unless: Cond }[];
-  /** the three questions for your helper, before anything else */ ask3: { id: string; q: string; a: string[] }[]; coach?: Coach[];
+  /** what your helper says before you ask anything */ intro: string[];
+  /** ten questions for your helper, and time for three. `kind` is for the tests, and is never shown: 'same' repeats what the papers say, 'key' is worth hours, 'quick' saves a few minutes. */
+  ask3: Question[]; /** who they point you to when the hour is up */ meet: { pe: string; text: string }; coach?: Coach[];
   outcomes: Outcome[]; resolution: Slide[]; epilogue: { who: string; text: string }[];
   missed: { key: string; text: string }[];
 }
@@ -138,6 +142,7 @@ export interface State {
   extended?: boolean; focus?: string; spent: Record<string, number>;
   draft: Record<string, { pick: string[]; ex: Key[] }>; result?: Result;
   tutorial: Record<string, number>;
+  /** found, but not yet shown to the player: 'ev:x', 'cctv:x', 'loc:x', 'pe:x' */ news?: string[];
   /** questions asked in the first hour; missing in games from before there was one */ brief?: string[];
   /** who your helper is */ helper?: 'iris' | 'evan'; /** what they last said about the case */ view?: { who: string; at: number; text: string[] }; /** columns they've called locked */ locks?: Record<string, Cat[]>;
 }

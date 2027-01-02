@@ -47,6 +47,8 @@ export const footage: Footage[] = [
 ];
 
 export const events: GameEvent[] = [
+  { id: 'e_agnes', at: 'D1 09:50', cond: { not: 'pe:agnes' }, title: 'The lady opposite', text: 'Agnes Whitlow, at number 17. She’s been at her window since seven, and she’s put the kettle on twice. She’s ready when you are.', eff: { pe: ['agnes'] } },
+  { id: 'e_marcus', at: 'D1 10:45', cond: { not: 'pe:marcus' }, title: 'The business partner', text: 'Marcus Hale. He’s the one who rang us about the row. He’s rung again. He’d like somebody to talk to him, and I think that he’d rather it was soon.', eff: { pe: ['marcus'], loc: ['office'] } },
   { id: 'e_lab', at: 'D1 09:30', title: 'A word about the lab', text: 'They’ll only take so many jobs at once, and nights count. Send what matters early, and load them up again before you go home.' },
   { id: 'e_jo', at: 'D1 10:30', title: 'The sister has arrived', text: 'Joanna Pryce has driven in to fetch Claire. They’ll leave at about half past twelve. After that you’ll find them both at her house, 3 Mill Lane, out in Wick Hollow.', eff: { pe: ['jo'], loc: ['pryce'] } },
   { id: 'e_office', at: 'D1 11:30', cond: { not: 'loc:office' }, title: 'Mercer Hale', text: 'Marcus Hale has rung again. He’s at the office on Canal Street, and so is everybody who heard the row.', eff: { loc: ['office'] } },

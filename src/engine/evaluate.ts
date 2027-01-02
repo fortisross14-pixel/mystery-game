@@ -1,5 +1,5 @@
 import type { CaseFile, Cat, Cond, Key, Result, State } from './types';
-import { advance, bump, clone, groundsOf, has, idx, settle } from './engine';
+import { advance, apply, helper, bump, clone, groundsOf, has, idx, settle } from './engine';
 
 /** The board decides the case. Every clue has a hidden weight towards a suspect's motive, means or opportunity. */
 export const CATS: Cat[] = ['motive', 'means', 'opportunity'];
@@ -66,12 +66,13 @@ export function consult(c: CaseFile, s0: State, who: string): State {
 /** A stamp stays while the column still holds. */
 export const locked = (c: CaseFile, s: State, who: string, cat: Cat) => !!s.locks?.[who]?.includes(cat) && column(c, s, who, cat).got >= 100;
 
-/** The first hour: three questions, twenty minutes each. */
-export const BRIEF_MIN = 20;
-export const briefing = (c: CaseFile, s: State) => !!s.brief && s.brief.length < c.ask3.length;
+/** The first hour: time for three questions out of ten, twenty minutes each. */
+export const BRIEF_MIN = 20, BRIEF_MAX = 3;
+export const briefing = (_: CaseFile, s: State) => !!s.brief && s.brief.length < BRIEF_MAX;
 export function askBrief(c: CaseFile, s0: State, id: string): State {
-  const s = clone(s0); if (!s.brief || s.brief.includes(id) || !c.ask3.some((q) => q.id === id)) return s0;
-  advance(c, s, BRIEF_MIN, 'desk'); s.brief.push(id); if (s.brief.length >= c.ask3.length) s.fl.briefed = s.now; return bump(s);
+  const q = c.ask3.find((x) => x.id === id); if (!q || !briefing(c, s0) || s0.brief!.includes(id)) return s0;
+  const s = clone(s0); advance(c, s, BRIEF_MIN, 'desk'); s.brief!.push(id); apply(c, s, q.eff, helper(c));
+  if (!briefing(c, s)) { s.fl.briefed = s.now; apply(c, s, { pe: [c.meet.pe] }, helper(c)); } settle(c, s); return bump(s);
 }
 
 /** Put something on the board: for one suspect or for all of them, in one column at a time. */

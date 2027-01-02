@@ -1,10 +1,10 @@
 import * as g from '../src/engine/engine';
 import { CATS, askBrief, evaluate, strength } from '../src/engine/evaluate';
-import type { Approach, CaseFile, State } from '../src/engine/types';
+import type { Approach, CaseFile, Question, State } from '../src/engine/types';
 /** A tireless detective who does everything on offer. Used to prove that everything in the case can actually be reached. */
 export class Bot {
   s: State; c: CaseFile;
-  constructor(c: CaseFile, o: Partial<{ diff: State['diff']; relaxed: boolean }> = {}) { this.c = c; this.s = g.newGame(c, { detective: 'T. Ester', diff: 'detective', relaxed: false, ...o }); for (const q of c.ask3) this.s = askBrief(c, this.s, q.id); }
+  constructor(c: CaseFile, o: Partial<{ diff: State['diff']; relaxed: boolean; asks: Question['kind'] }> = {}) { this.c = c; this.s = g.newGame(c, { detective: 'T. Ester', diff: 'detective', relaxed: o.relaxed ?? false, ...(o.diff && { diff: o.diff }) }); for (const q of c.ask3.filter((x) => x.kind === (o.asks ?? 'same')).slice(0, 3)) this.s = askBrief(c, this.s, q.id); for (const e of c.begin.ev ?? []) this.s = g.readUp(c, this.s, e); }
   room(min: number) { if (g.blocked(this.s, min)) this.s = g.endDay(this.c, this.s); return !g.blocked(this.s, min); }
   go(loc: string) { if (this.s.loc !== loc) { const m = g.route(this.c, this.s.loc, loc).min; if (!this.room(m + 30)) return false; this.s = g.travel(this.c, this.s, loc); } return true; }
   act(path: string, id: string) {

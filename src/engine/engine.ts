@@ -22,9 +22,10 @@ export function newGame(c: CaseFile, o: { detective: string; diff: State['diff']
   const s: State = {
     v: 1, rev: 0, caseId: c.id, created: Date.now(), ...o, now: T(c.start), loc: c.startLoc, days: Math.max(Math.min(2, c.days), c.days + LIMITS[o.diff].days), brief: [], fatigue: 0, overtime: 0,
     ev: {}, st: {}, fl: {}, pe: {}, places: {}, cctv: {}, did: {}, seen: {}, reqs: [], iv: {}, caps: {}, offset: {}, bookmarks: [], watched: {},
-    board: { nodes: [], links: [], x: 0, y: 0, z: 1 }, tl: [], hyps: [], files: {}, notes: '', notes2: [], inbox: [], fired: {}, insights: {}, hints: 0, hinted: {}, spent: {}, draft: {}, tutorial: {},
+    board: { nodes: [], links: [], x: 0, y: 0, z: 1 }, tl: [], hyps: [], files: {}, notes: '', notes2: [], inbox: [], news: [], fired: {}, insights: {}, hints: 0, hinted: {}, spent: {}, draft: {}, tutorial: {},
   };
-  apply(c, s, c.begin, 'Case file');
+  apply(c, s, c.begin, 'Case file'); s.news = [];
+  /* the people in the papers are only names until you've read them */ for (const p of Object.keys(s.pe)) if (!c.begin.pe?.includes(p)) delete s.pe[p];
   return s;
 }
 
@@ -63,17 +64,25 @@ export function has(c: CaseFile, s: State, q?: Cond): boolean {
 export function apply(c: CaseFile, s: State, e: Effect | undefined, from: string): string[] {
   const news: string[] = [], I = idx(c);
   if (!e) return news;
+  const met = (p: string) => { s.pe[p] = s.now; if (I.pe.get(p)!.topics) (s.news ??= []).push('pe:' + p); }, tell = (k: string) => (s.news ??= []).push(k);
   const must = (m: Map<string, unknown>, id: string, what: string) => { if (!m.has(id)) throw new Error(`unknown ${what} ${id}`); };
   for (const id of e.ev ?? []) if (!(id in s.ev)) {
-    must(I.ev, id, 'evidence'); s.ev[id] = { t: s.now, fresh: true, from }; news.push(I.ev.get(id)!.name);
-    for (const p of I.ev.get(id)!.people ?? []) if (!(p in s.pe) && I.pe.has(p)) { s.pe[p] = s.now; }
+    must(I.ev, id, 'evidence'); s.ev[id] = { t: s.now, fresh: true, from }; news.push(I.ev.get(id)!.name); tell('ev:' + id);
+    for (const p of I.ev.get(id)!.people ?? []) if (!(p in s.pe) && I.pe.has(p)) met(p);
   }
   for (const id of e.st ?? []) if (!(id in s.st)) { must(I.st, id, 'statement'); s.st[id] = s.now; }
   for (const id of e.fl ?? []) if (!(id in s.fl)) s.fl[id] = s.now;
-  for (const id of e.pe ?? []) if (!(id in s.pe)) { must(I.pe, id, 'person'); s.pe[id] = s.now; news.push(I.pe.get(id)!.name); }
-  for (const id of e.loc ?? []) if (!(id in s.places)) { must(I.loc, id, 'location'); s.places[id] = s.now; news.push(I.loc.get(id)!.name); }
-  for (const id of e.cctv ?? []) if (!(id in s.cctv)) { must(I.cctv, id, 'footage'); s.cctv[id] = s.now; news.push(I.cctv.get(id)!.name); }
+  for (const id of e.pe ?? []) if (!(id in s.pe)) { must(I.pe, id, 'person'); met(id); news.push(I.pe.get(id)!.name); }
+  for (const id of e.loc ?? []) if (!(id in s.places)) { must(I.loc, id, 'location'); s.places[id] = s.now; news.push(I.loc.get(id)!.name); if (id !== c.hq) tell('loc:' + id); }
+  for (const id of e.cctv ?? []) if (!(id in s.cctv)) { must(I.cctv, id, 'footage'); s.cctv[id] = s.now; news.push(I.cctv.get(id)!.name); tell('cctv:' + id); }
   return news;
+}
+/** Everything this would give you is yours already. */
+export const holds = (s: State, e?: Effect) => { const n = [...(e?.ev ?? []).map((x) => x in s.ev), ...(e?.cctv ?? []).map((x) => x in s.cctv)]; return n.length > 0 && n.every(Boolean) && (e!.fl ?? []).every((x) => x in s.fl) && (e!.loc ?? []).every((x) => x in s.places); };
+/** Reading a paper tells you who is in it. */
+export function readUp(c: CaseFile, s0: State, id: string): State {
+  const I = idx(c), who = (I.ev.get(id)?.people ?? []).filter((p) => !(p in s0.pe) && I.pe.get(p)?.topics); if (!who.length) return s0;
+  const s = clone(s0); apply(c, s, { pe: who }, 'Case file'); settle(c, s); return bump(s);
 }
 
 // ---------------------------------------------------------------- clock
@@ -162,7 +171,7 @@ export const running = (c: CaseFile, s: State, d: Request['dept']) => s.reqs.fil
 export const capacity = (s: State, d: Request['dept']) => (d === 'assistant' ? 1 : LIMITS[s.diff][d]);
 export const requestState = (c: CaseFile, s: State, r: Request): 'hidden' | 'open' | 'running' | 'done' | 'expired' => {
   const q = s.reqs.find((x) => x.id === r.id); if (q) return q.done ? 'done' : 'running';
-  if (!has(c, s, r.cond)) return 'hidden';
+  if (holds(s, r.eff)) return 'done'; if (!has(c, s, r.cond)) return 'hidden';
   return r.expires && s.now >= T(r.expires) ? 'expired' : 'open';
 };
 export function request(c: CaseFile, s0: State, id: string): State {

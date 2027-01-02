@@ -31,7 +31,8 @@ export const footage: Footage[] = [
 ];
 
 export const events: GameEvent[] = [
-  { id: 'e_hall', at: 'D1 09:30', cond: { not: 'loc:hall' }, title: 'The ballroom', text: 'They’re packing up the chess. I’ve told them to stop. There was a game going on in there until nearly midnight, with a camera on it, if you want to see who was where.', eff: { loc: ['hall'], pe: ['helene'] } },
+  { id: 'e_oskar', at: 'D1 10:20', cond: { not: 'pe:oskar' }, title: 'The night manager', text: 'Oskar Lund. He should have gone home two hours ago. He’s still on the front desk, in his waistcoat, in case you need him.', eff: { pe: ['oskar'] } },
+  { id: 'e_hall', at: 'D1 09:50', cond: { not: 'loc:hall' }, title: 'The ballroom', text: 'They’re packing up the chess. I’ve told them to stop. There was a game going on in there until nearly midnight, with a camera on it, if you want to see who was where.', eff: { loc: ['hall'], pe: ['helene'] } },
   { id: 'e_dom', at: 'D1 10:00', title: 'The sponsor', text: 'Dominic Fane’s just driven up in something very low. He’s in the lounge. The barman says that he and Mr Voss had words last night.', eff: { pe: ['dominic'] } },
   { id: 'e_laundry', at: 'D1 11:00', cond: { not: 'loc:laundry' }, title: 'The basement', text: 'The rest of the housekeepers have come in. Marisol Vega had the third floor last night. She’s down in the laundry, and she’s been crying.', eff: { loc: ['laundry'], pe: ['marisol'] } },
   { id: 'e_wash', at: 'D1 16:00', cond: { not: 'ev:passcard' }, title: 'Saturday’s linen', text: 'They’re asking if they can do the washing. Everything from Saturday goes in at six, unless you tell them otherwise.' },

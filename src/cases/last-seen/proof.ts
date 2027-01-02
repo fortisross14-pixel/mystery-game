@@ -29,8 +29,17 @@ export const proof: Proof = {
   },
 };
 export const wrongful: CaseFile['wrongful'] = [{ who: 'vittorio', unless: { any: ['ev:tickets', 'ev:licence'] } }];
+export const intro = ['Elena Marsh, 34. She had dinner here last night. At 18 minutes to ten the manager saw her to the front door and said goodnight.', 'Her car’s still out there, and so is her phone. She isn’t. Long teal coat, red tartan scarf.', 'Nobody’s told me that she’s dead, so I’m not going to act as if she is. Read her voicemail when you get a minute.'];
+export const meet: CaseFile['meet'] = { pe: 'hannah', text: 'Her sister’s sitting in the dining room. Hannah. She’s been there since it got light, and she won’t take her coat off.' };
 export const ask3: CaseFile['ask3'] = [
-  { id: 'who', q: 'Who is she?', a: ['Elena Marsh, 34. Separated from her husband. She had dinner here last night with a man called Paul.', 'Her sister Hannah’s in the dining room. She says that Elena rings if she’s going to be late for a film.'] },
-  { id: 'last', q: 'When was she last seen?', a: ['18 minutes to ten. The manager saw her to the front door and said goodnight.', 'Long teal coat, red tartan scarf. Her car’s still out there, and so is her phone. She isn’t.'] },
-  { id: 'start', q: 'What have we got so far?', a: ['A voicemail, from twenty past nine. She’d seen a photograph, and it had shaken her.', 'Three cameras look at this place, give or take, and one of them belongs to a baker. I can get that for you. And nobody’s told me she’s dead, so I’m not going to act as if she is.'] },
+  { id: 'coat', kind: 'same', q: 'What was she wearing?', a: ['A long teal coat, and her dad’s scarf. Red tartan. It’s in her sister’s statement.'] },
+  { id: 'carpark', kind: 'quick', q: 'Is there a camera on the car park?', a: ['There’s one on the bakery. I’ve already been in. He gave me the recording, and a bag of buns.'], eff: { cctv: ['parkcam'] } },
+  { id: 'date', kind: 'quick', q: 'Who was she having dinner with?', a: ['A man called Paul Renner. I rang him, and he went very quiet. He’s coming to the station at ten.'], eff: { pe: ['paul'] } },
+  { id: 'rang', kind: 'key', q: 'Was anybody trying to reach her?', a: ['I’ve got her calls here. Fourteen from one man, and she didn’t answer any of them. I’ve found out where he lives.', 'That’s three hours that Records won’t be charging us for.'], eff: { ev: ['phone_records'], pe: ['adam', 'paul'], loc: ['adam'] } },
+  { id: 'car', kind: 'same', q: 'Where’s her car?', a: ['Still in the car park. Locked. Nobody’s touched it. That’s in the report.'] },
+  { id: 'owners', kind: 'key', q: 'What else do the owners have, apart from this place?', a: ['Funny you should say that. I looked it up while I was waiting for you. Three addresses, and I’d only heard of two.'], eff: { ev: ['property'], loc: ['creek', 'house'] } },
+  { id: 'staff', kind: 'quick', q: 'Who was working last night?', a: ['It’s all in the reservations book. I’ve borrowed it. I did ask.'], eff: { ev: ['book'] } },
+  { id: 'phone', kind: 'quick', q: 'Who’s got her phone?', a: ['We have. The cleaner found it next to the car. I’ve bagged it for you.'], eff: { ev: ['phone'] } },
+  { id: 'road', kind: 'key', q: 'Could anybody across the road have seen her?', a: ['There’s a bus shelter over there, and it’s got a camera in it. County Buses start work at five, so I rang them at six.', 'Look past the shelter. This place is right behind it.'], eff: { cctv: ['stopcam'], loc: ['stop'] } },
+  { id: 'last', kind: 'same', q: 'Who saw her last?', a: ['The manager. He said goodnight to her at the front door. I did say.'] },
 ];

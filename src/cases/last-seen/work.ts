@@ -40,6 +40,7 @@ export const footage: Footage[] = [
 ];
 
 export const events: GameEvent[] = [
+  { id: 'e_orsi', at: 'D1 09:40', cond: { not: ['pe:matteo', 'pe:vittorio'] }, title: 'The two of them', text: 'The manager’s Matteo Orsi. The older one in the kitchen is his father, Vittorio. It’s his name over the door. They’ve both offered me breakfast.', eff: { pe: ['matteo', 'vittorio'] } },
   { id: 'e_start', at: 'D1 08:45', title: 'The baker', text: 'There’s a camera on the bakery next door, over the car park. Say the word and I’ll go and ask. I’d have to buy something.' },
   { id: 'e_stop', at: 'D1 09:30', cond: { not: 'loc:stop' }, title: 'Over the road', text: 'There’s a bus shelter facing the restaurant. Somebody waits there every night for the 21:50, and the shelter’s got a camera of its own.', eff: { loc: ['stop'], pe: ['bea'] } },
   { id: 'e_bea', cond: [{ any: ['loc:stop'] }, { not: 'pe:bea' }], title: 'A nurse', text: 'There’s a night nurse who catches the last bus from that stop. She lives over the chemist’s, right behind it.', eff: { pe: ['bea'] } },
